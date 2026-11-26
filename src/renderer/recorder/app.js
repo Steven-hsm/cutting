@@ -186,6 +186,8 @@
   }
 
   stopBtn.addEventListener('click', stop);
+  // 控制条隐藏时由主进程的全局 Esc 触发停止
+  if (window.api.recorder.onStop) window.api.recorder.onStop(stop);
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();

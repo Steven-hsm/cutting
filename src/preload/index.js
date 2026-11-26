@@ -57,6 +57,17 @@ contextBridge.exposeInMainWorld('api', {
     getInit: () => invoke('recorder:get-init'),
     finish: (payload) => invoke('recorder:finish', payload),
     cancel: () => invoke('recorder:cancel'),
+    onStop: (callback) => {
+      const listener = () => {
+        try {
+          callback();
+        } catch (err) {
+          // ignore
+        }
+      };
+      ipcRenderer.on('recorder:stop', listener);
+      return () => ipcRenderer.removeListener('recorder:stop', listener);
+    },
   },
   scroll: {
     stop: () => invoke('scroll:stop'),

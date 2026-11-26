@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, screen, session, desktopCapturer, nativeImage } = require('electron');
+const { app, BrowserWindow, screen, session, desktopCapturer, nativeImage, globalShortcut } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const settings = require('./settings');
@@ -13,6 +13,8 @@ let win = null;
 let frameHandle = null;
 let state = null;
 let mediaHandlerInstalled = false;
+let escRegistered = false;
+let controlShown = false;
 
 function preloadPath() {
   return path.join(__dirname, '..', 'preload', 'index.js');
@@ -36,7 +38,7 @@ function ensureMediaHandler() {
         const target =
           (state && state.displayId
             ? sources.find((source) => String(source.display_id) === String(state.displayId))
-            : null) || sources[0];
+            : null) || (sources.length === 1 ? sources[0] : null);
         if (target) callback({ video: target });
         else callback({});
       } catch (err) {
@@ -87,14 +89,49 @@ function barPosition(rect, displayBounds, displayX, displayY, barWidth, barHeigh
   const maxX = displayBounds.x + displayBounds.width - barWidth - edge;
   const minY = displayBounds.y + edge;
   const maxY = displayBounds.y + displayBounds.height - barHeight - edge;
-
   const centerX = Math.min(Math.max(left + (w - barWidth) / 2, minX), maxX);
+  const centerY = Math.min(Math.max(top + (h - barHeight) / 2, minY), maxY);
 
-  // 紧贴选区正下方居中；下方空间不足时放到选区正上方居中
+  const candidate = (x, y) => ({ x, y, overlap: false });
+
+  // 紧贴选区正下方居中；下方空间不足时依次尝试上方、右侧、左侧
   if (bottom + gap + barHeight <= maxY + barHeight) {
-    return { x: centerX, y: Math.min(bottom + gap, maxY) };
+    return candidate(centerX, Math.min(bottom + gap, maxY));
   }
-  return { x: centerX, y: Math.max(minY, top - barHeight - gap) };
+  if (top - barHeight - gap >= minY) {
+    return candidate(centerX, top - barHeight - gap);
+  }
+  if (right + gap + barWidth <= maxX + barWidth) {
+    return candidate(right + gap, centerY);
+  }
+  if (left - gap - barWidth >= minX) {
+    return candidate(left - gap - barWidth, centerY);
+  }
+
+  // 全屏等极端情况：控制条会覆盖选区，交给全局 Esc 停止录制
+  return { x: centerX, y: maxY, overlap: true };
+}
+
+function registerEsc() {
+  if (escRegistered) return true;
+  try {
+    escRegistered = globalShortcut.register('Escape', () => {
+      if (win && !win.isDestroyed()) win.webContents.send('recorder:stop');
+    });
+  } catch (err) {
+    escRegistered = false;
+  }
+  return escRegistered;
+}
+
+function unregisterEsc() {
+  if (!escRegistered) return;
+  escRegistered = false;
+  try {
+    globalShortcut.unregister('Escape');
+  } catch (err) {
+    // ignore
+  }
 }
 
 /** 确保控制条位于边框窗口之上 */
@@ -117,10 +154,11 @@ function raiseControlBar() {
   }, 350);
 }
 
-function openWindow({ rect, displayBounds, displayX, displayY, width, height }) {
+function openWindow({ rect, displayBounds, displayX, displayY, width, height, forceShow, focusBar }) {
   const barWidth = 214;
   const barHeight = 46;
-  const pos = barPosition(rect, displayBounds, displayX, displayY, barWidth, barHeight);
+  const placement = barPosition(rect, displayBounds, displayX, displayY, barWidth, barHeight);
+  const pos = { x: placement.x, y: placement.y };
 
   win = new BrowserWindow({
     x: pos.x,
@@ -143,6 +181,8 @@ function openWindow({ rect, displayBounds, displayX, displayY, width, height }) 
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      // 控制条隐藏时仍要按正常帧率录制
+      backgroundThrottling: false,
     },
   });
 
@@ -152,19 +192,28 @@ function openWindow({ rect, displayBounds, displayX, displayY, width, height }) 
   win.setMenuBarVisibility(false);
 
   win.once('ready-to-show', () => {
-    win.show();
-    win.focus();
+    if (!win || win.isDestroyed()) return;
+    if (placement.overlap && !forceShow) {
+      controlShown = false;
+      return;
+    }
+    if (focusBar) win.show();
+    else win.showInactive();
+    if (focusBar) win.focus();
+    controlShown = true;
     raiseControlBar();
   });
 
   win.on('closed', () => {
     win = null;
     state = null;
+    controlShown = false;
+    unregisterEsc();
     destroyFrameWindows();
   });
 
   win.loadFile(path.join(__dirname, '..', 'renderer', 'recorder', 'index.html'));
-  return { ok: true };
+  return { ok: true, barPosition: placement };
 }
 
 /**
@@ -191,14 +240,30 @@ function start({ rect, displayBounds, displayId, displayX, displayY }) {
   // 选区边框位于录制区域外侧，不会进入录制画面
   createFrameWindows({ rect, displayX, displayY });
 
-  return openWindow({
+  // 全局 Esc 停止：控制条被隐藏/未聚焦时也能结束录制
+  const escOk = registerEsc();
+  const result = openWindow({
     rect,
     displayBounds,
     displayX,
     displayY,
     width: rect.w,
     height: rect.h,
+    forceShow: !escOk,
+    focusBar: !escOk,
   });
+
+  if (result && result.ok) {
+    const { barPosition: placement } = result;
+    if (placement && placement.overlap) {
+      if (escOk) {
+        require('./tray').notify('GIF 录制中', '按 Esc 停止并保存');
+      } else {
+        require('./tray').notify('GIF 录制中', '控制条无法避开选区，请点击控制条停止');
+      }
+    }
+  }
+  return result;
 }
 
 function getInit(sender) {
@@ -218,6 +283,7 @@ function current() {
 }
 
 function close() {
+  unregisterEsc();
   destroyFrameWindows();
   if (!win) return;
   const target = win;

@@ -47,6 +47,8 @@
     state.el.style.width = '220px';
     state.el.style.height = '28px';
     autoSize();
+    // 输入时收起工具栏/样式浮层，避免挡住选区
+    if (window.Toolbar) Toolbar.setTypingHidden(true);
     setTimeout(() => state.el.focus(), 0);
   }
 
@@ -70,6 +72,7 @@
         color: style.color,
       });
     }
+    if (window.Toolbar) Toolbar.setTypingHidden(false);
   }
 
   function cancel() {
@@ -79,6 +82,7 @@
     state.pos = null;
     state.el.classList.add('hidden');
     state.el.value = '';
+    if (window.Toolbar) Toolbar.setTypingHidden(false);
     requestAnimationFrame(() => {
       state.suppressBlur = false;
     });

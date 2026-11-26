@@ -109,13 +109,53 @@
 
     state.text = lines.map((line) => line.text).join('\n');
     state.countEl.textContent = `已识别 ${lines.length} 行`;
-    state.actions.style.left = `${Math.max(8, originX + 8)}px`;
-    state.actions.style.top = `${Math.max(8, originY - 44)}px`;
     state.actions.classList.remove('hidden');
+    positionActions(originX, originY);
     state.el.classList.remove('hidden');
     state.active = true;
+    // 识图时文字层占用整个选区，收起工具栏/样式浮层，避免挡住识别出的文字
+    if (window.Toolbar) Toolbar.setTransientHidden(true);
     App.setHint('拖动选择文字 · Ctrl+C 复制 · Esc 退出识图');
     return true;
+  }
+
+  /** 操作条优先放在选区外侧，避免盖住可选择的文字 */
+  function positionActions(originX, originY) {
+    if (!state.actions) return;
+    const rect = App.rect || { x: originX, y: originY, w: 0, h: 0 };
+    const aw = state.actions.offsetWidth || 220;
+    const ah = state.actions.offsetHeight || 34;
+    const margin = 8;
+    const gap = 8;
+    const screenW = App.dipW;
+    const screenH = App.dipH;
+
+    const intersects = (ax, ay, bx, by, bw, bh) =>
+      ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+
+    const candidates = [
+      { x: rect.x, y: rect.y - ah - gap },
+      { x: rect.x, y: rect.y + rect.h + gap },
+      { x: rect.x + rect.w + gap, y: rect.y },
+      { x: rect.x - aw - gap, y: rect.y },
+      { x: rect.x, y: rect.y + margin },
+    ];
+
+    let chosen = null;
+    for (const candidate of candidates) {
+      const x = Math.max(margin, Math.min(candidate.x, screenW - aw - margin));
+      const y = Math.max(margin, Math.min(candidate.y, screenH - ah - margin));
+      if (!intersects(x, y, rect.x, rect.y, rect.w, rect.h)) {
+        chosen = { x, y };
+        break;
+      }
+    }
+    if (!chosen) {
+      // 全屏等极端情况：放到左上角，背景已设置为不拦截文字选择
+      chosen = { x: margin, y: margin };
+    }
+    state.actions.style.left = `${chosen.x}px`;
+    state.actions.style.top = `${chosen.y}px`;
   }
 
   function close() {
@@ -126,6 +166,7 @@
     state.el.textContent = '';
     state.text = '';
     window.getSelection().removeAllRanges();
+    if (window.Toolbar) Toolbar.setTransientHidden(false);
   }
 
   function isActive() {

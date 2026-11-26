@@ -192,54 +192,231 @@
     state.el.classList.add('hidden');
   }
 
+  /**
+   * 输入文字 / 识图时收起工具栏和样式浮层：
+   * 这两类操作会占用整个选区，浮层留在屏幕上仍会挡住可点击/可选择区域。
+   * 结束后再恢复，正常选区下浮层本来就在选区外侧。
+   */
+  let transientHidden = false;
+
+  function setTransientHidden(hidden) {
+    if (!state.el || !state.panel) return;
+    transientHidden = !!hidden;
+    if (hidden) {
+      state.el.classList.add('hidden');
+      state.panel.classList.add('hidden');
+      return;
+    }
+    if (!App.rect) return;
+    state.el.classList.remove('hidden');
+    state.panel.classList.toggle('hidden', !Editor.getTool());
+    position();
+  }
+
+  // 兼容旧调用名
+  function setTypingHidden(hidden) {
+    setTransientHidden(hidden);
+  }
+
+  function isTransientHidden() {
+    return transientHidden;
+  }
+
+  // 工具栏/样式浮层允许落在选区内的哪些位置。
+  // 文字工具会占用整个选区，面板绝不能压在选区内部，否则用户没法在下方输入。
+  const TOOLBAR_HEIGHT = 48;
+  const PANEL_FALLBACK_WIDTH = 260;
+
+  function estimatePanelSize(tool) {
+    if (!state.panel) return { w: 0, h: 0 };
+    const wasHidden = state.panel.classList.contains('hidden');
+    if (!wasHidden) {
+      return { w: state.panel.offsetWidth, h: state.panel.offsetHeight };
+    }
+    // 隐藏状态 offsetWidth 为 0，用近似尺寸参与布局，避免面板重新出现后遮挡选区
+    return {
+      w: Math.max(PANEL_FALLBACK_WIDTH, state.el ? state.el.offsetWidth : 0),
+      h: tool === 'text' ? 88 : 46,
+    };
+  }
+
   function position() {
     const rect = App.rect;
     if (!rect || !state.el) return;
+
     const tw = state.el.offsetWidth;
-    const th = state.el.offsetHeight;
+    const th = state.el.offsetHeight || TOOLBAR_HEIGHT;
+    const tool = Editor.getTool();
+    const panelWanted = !!(tool && !state.panel.classList.contains('hidden'));
+    const panel = panelWanted ? estimatePanelSize(tool) : { w: 0, h: 0 };
     const margin = 10;
+    const gap = 6;
+    const screenW = App.dipW;
+    const screenH = App.dipH;
 
-    // 工具栏优先放在选区下方，空间不足则放上方
-    let left = rect.x + rect.w - tw;
-    let top = rect.y + rect.h + margin;
-    if (top + th > App.dipH - margin) top = rect.y - th - margin;
+    const intersects = (ax, ay, aw, ah, bx, by, bw, bh) =>
+      ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    const insideRect = (x, y, w, h) =>
+      intersects(x, y, w, h, rect.x, rect.y, rect.w, rect.h);
+    const clampX = (x, w) => Math.max(margin, Math.min(x, screenW - w - margin));
+    const clampY = (y, h) => Math.max(margin, Math.min(y, screenH - h - margin));
 
-    // 最后兜底：保证工具栏始终完整可见（全屏选区时尤为重要）
-    left = Math.max(margin, Math.min(left, App.dipW - tw - margin));
-    top = Math.max(margin, Math.min(top, App.dipH - th - margin));
+    const toolbarCandidates = [];
+    const addToolbar = (x, y) => {
+      if (x < margin || y < margin || x + tw > screenW - margin || y + th > screenH - margin) return;
+      const cx = clampX(x, tw);
+      const cy = clampY(y, th);
+      if (insideRect(cx, cy, tw, th)) return;
+      toolbarCandidates.push({ x: cx, y: cy });
+    };
 
+    // 依次尝试：选区下方 → 上方 → 右侧 → 左侧
+    addToolbar(rect.x + rect.w - tw, rect.y + rect.h + margin);
+    addToolbar(rect.x + rect.w - tw, rect.y - th - margin);
+    addToolbar(rect.x + rect.w + margin, rect.y + rect.h - th);
+    addToolbar(rect.x + rect.w + margin, rect.y);
+    addToolbar(rect.x - tw - margin, rect.y + rect.h - th);
+    addToolbar(rect.x - tw - margin, rect.y);
+
+    // 选区几乎占满屏幕（全屏截图）时，上方/下方都没有空间。
+    // 此时把工具栏放在屏幕底部，只覆盖选区最下方一小条，样式面板则放到屏幕顶部。
+    if (!toolbarCandidates.length) {
+      toolbarCandidates.push({
+        x: clampX(rect.x + rect.w - tw, tw),
+        y: clampY(screenH - th - margin, th),
+        fallback: true,
+      });
+    }
+
+    for (const candidate of toolbarCandidates) {
+      let panelPos = null;
+      if (panelWanted) {
+        panelPos = placePanel(candidate, tw, th, panel, rect, {
+          margin,
+          gap,
+          screenW,
+          screenH,
+          clampX,
+          clampY,
+          intersects,
+          insideRect,
+        });
+        if (!panelPos) continue;
+      }
+      applyPositions(candidate.x, candidate.y, panelPos, candidate.fallback);
+      return;
+    }
+
+    // 最极端情况：面板也无处可放，仍保证工具栏可用，面板放到离选区最远的一角
+    const candidate = toolbarCandidates[0];
+    const panelPos = panelWanted
+      ? {
+          x: clampX(screenW - panel.w - margin, panel.w),
+          y: clampY(margin, panel.h),
+          arrowTop: false,
+        }
+      : null;
+    applyPositions(candidate.x, candidate.y, panelPos, true);
+  }
+
+  function placePanel(candidate, tw, th, panel, rect, ctx) {
+    const { margin, gap, screenW, screenH, clampX, clampY, intersects, insideRect } = ctx;
+    const test = (px, py, arrowTop) => {
+      if (px < margin || py < margin || px + panel.w > screenW - margin || py + panel.h > screenH - margin) {
+        return null;
+      }
+      // 面板不要压在选区里，也不要挡住工具栏
+      if (insideRect(px, py, panel.w, panel.h)) return null;
+      if (intersects(px, py, panel.w, panel.h, candidate.x, candidate.y, tw, th)) return null;
+      return { x: px, y: py, arrowTop };
+    };
+
+    // 1) 面板在工具栏靠近选区的一侧（选区下方时面板在工具栏下方；上方时在上方）
+    const outwardDown = candidate.y >= rect.y + rect.h;
+    if (outwardDown) {
+      const pos = test(clampX(candidate.x + tw - panel.w, panel.w), candidate.y + th + gap, true);
+      if (pos) return pos;
+    } else {
+      const pos = test(clampX(candidate.x + tw - panel.w, panel.w), candidate.y - panel.h - gap, false);
+      if (pos) return pos;
+    }
+
+    // 2) 其他方向
+    const options = [
+      [candidate.x + tw - panel.w, candidate.y - panel.h - gap, false],
+      [candidate.x + tw - panel.w, candidate.y + th + gap, true],
+      [candidate.x + tw + gap, candidate.y, true],
+      [candidate.x - panel.w - gap, candidate.y, true],
+    ];
+    for (const [rawX, rawY, arrowTop] of options) {
+      const pos = test(clampX(rawX, panel.w), clampY(rawY, panel.h), arrowTop);
+      if (pos) return pos;
+    }
+
+    // 3) 全屏兜底：放到屏幕顶部/底部另一端
+    if (outwardDown) {
+      const pos = test(
+        clampX(candidate.x + tw - panel.w, panel.w),
+        clampY(margin, panel.h),
+        false
+      );
+      if (pos) return pos;
+    } else {
+      const pos = test(
+        clampX(candidate.x + tw - panel.w, panel.w),
+        clampY(screenH - panel.h - margin, panel.h),
+        true
+      );
+      if (pos) return pos;
+    }
+    return null;
+  }
+
+  function rectIntersects(a, b) {
+    return !!a && !!b && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function applyPositions(left, top, panelPos, fallback) {
+    const rect = App.rect;
     state.el.style.left = `${left}px`;
     state.el.style.top = `${top}px`;
+    // 与选区重叠时背景不拦截鼠标，避免挡住下方的截图/标注区域
+    state.el.classList.toggle(
+      'floating-overlap',
+      !!rect && rectIntersects({ x: left, y: top, w: state.el.offsetWidth, h: state.el.offsetHeight }, rect)
+    );
 
-    if (!state.panel || state.panel.classList.contains('hidden')) return;
-
-    // 样式浮层贴近工具栏，右对齐，箭头指向工具栏
-    const pw = state.panel.offsetWidth;
-    const ph = state.panel.offsetHeight;
-    const gap = 9;
-
-    let pleft = left + tw - pw;
-    let ptop = top - ph - gap;
-
-    if (ptop < margin) ptop = top + th + gap;
-    pleft = Math.max(margin, Math.min(pleft, App.dipW - pw - margin));
-    ptop = Math.max(margin, Math.min(ptop, App.dipH - ph - margin));
-
-    // 浮层在工具栏下方时箭头朝上，否则朝下
-    const arrowTop = ptop >= top + th - 1;
-
-    // 箭头位置跟随工具栏的水平中心
-    const arrowLeft = Math.min(pw - 20, Math.max(14, left + tw / 2 - pleft - 4));
+    if (!panelPos) {
+      state.panel.classList.remove('floating-overlap');
+      return;
+    }
+    const pw = state.panel.offsetWidth || panelPos.panelWidth || 0;
+    state.panel.style.left = `${panelPos.x}px`;
+    state.panel.style.top = `${panelPos.y}px`;
+    state.panel.classList.toggle(
+      'floating-overlap',
+      !!rect &&
+        rectIntersects(
+          { x: panelPos.x, y: panelPos.y, w: pw, h: state.panel.offsetHeight },
+          rect
+        )
+    );
+    const arrowLeft = Math.min(
+      Math.max(0, pw - 20),
+      Math.max(14, left + state.el.offsetWidth / 2 - panelPos.x - 4)
+    );
     state.panel.style.setProperty('--arrow-left', `${arrowLeft}px`);
-    state.panel.classList.toggle('arrow-top', arrowTop);
-    state.panel.style.left = `${pleft}px`;
-    state.panel.style.top = `${ptop}px`;
+    state.panel.classList.toggle('arrow-top', !!panelPos.arrowTop);
+    state.el.classList.toggle('toolbar-fallback', !!fallback);
   }
 
   window.Toolbar = {
     init,
     show,
     hide,
+    setTransientHidden,
+    setTypingHidden,
+    isTransientHidden,
     position,
     refresh,
     setActive,
