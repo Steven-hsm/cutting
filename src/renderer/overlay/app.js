@@ -40,7 +40,13 @@ const App = (window.App = {
     this.imageScaleY = (init.imageHeight || this.imageRect.h) / this.imageRect.h;
     // 背景画布是物理像素尺寸，绘制到 DIP 坐标
     this.bgCtx.setTransform(this.imageScaleX, 0, 0, this.imageScaleY, 0, 0);
-    this.boundsRect = { ...this.imageRect };
+    // 可交互范围不能超出窗口可视区域（Windows 可能把覆盖窗限制到工作区）
+    this.boundsRect = {
+      x: this.imageRect.x,
+      y: this.imageRect.y,
+      w: Math.max(0, Math.min(this.imageRect.w, this.dipW - this.imageRect.x)),
+      h: Math.max(0, Math.min(this.imageRect.h, this.dipH - this.imageRect.y)),
+    };
     this.maskScaleX = mask.width / this.dipW;
     this.maskScaleY = mask.height / this.dipH;
 
@@ -148,7 +154,7 @@ const App = (window.App = {
       'wheel',
       (event) => {
         if (TextBox.isOpen()) return;
-        if (event.target.closest && event.target.closest('#toolbar')) return;
+        if (event.target.closest && event.target.closest('#toolbar, #style-panel')) return;
         if (this.state !== 'selected' || !Editor.getTool()) return;
         event.preventDefault();
         const message = Editor.adjustWidth(event.deltaY < 0 ? 1 : -1);
@@ -224,7 +230,7 @@ const App = (window.App = {
     if (TextLayer.isActive()) {
       TextLayer.close();
       Selection.redraw();
-      this.setHint('拖动移动 · 拖动控制点调整 · 方向键微调 · Enter 保存');
+      this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
       return;
     }
     if (Editor.getTool()) {
@@ -247,7 +253,7 @@ const App = (window.App = {
     Toolbar.setActive(null);
     Toolbar.show();
     this.showSizeLabel(this.rect);
-    this.setHint('拖动移动 · 拖动控制点调整 · 方向键微调 · Enter 保存');
+    this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
     Selection.redraw();
 
     if (this.init.autoAction) {
@@ -294,7 +300,7 @@ const App = (window.App = {
     Toolbar.setActive(null);
     Toolbar.show();
     this.showSizeLabel(this.rect);
-    this.setHint('拖动移动 · 拖动控制点调整 · 方向键微调 · Enter 保存');
+    this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
     Selection.redraw();
   },
 
@@ -393,11 +399,11 @@ const App = (window.App = {
         });
         if (!opened) {
           this.toast('未识别到文字');
-          this.setHint('拖动移动 · 拖动控制点调整 · 方向键微调 · Enter 保存');
+          this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
         }
       } else {
         this.toast(`识别失败：${(result && result.error) || '未知错误'}`);
-        this.setHint('拖动移动 · 拖动控制点调整 · 方向键微调 · Enter 保存');
+        this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
       }
     } catch (err) {
       this.toast(`识别失败：${err && err.message ? err.message : err}`);
@@ -506,6 +512,17 @@ const App = (window.App = {
   },
 });
 
+/** 把矩形限制在可交互范围内，最小保留 10px */
+function clampRectToBounds(rect, bounds) {
+  const b = bounds || { x: 0, y: 0, w: 0, h: 0 };
+  const minSize = 10;
+  const x = Math.max(b.x, Math.min(rect.x, b.x + b.w - minSize));
+  const y = Math.max(b.y, Math.min(rect.y, b.y + b.h - minSize));
+  const w = Math.max(minSize, Math.min(rect.w, b.x + b.w - x));
+  const h = Math.max(minSize, Math.min(rect.h, b.y + b.h - y));
+  return { x, y, w, h };
+}
+
 function setupCanvas(canvas, dipW, dipH, scale, options) {
   canvas.width = Math.max(1, Math.round(dipW * scale));
   canvas.height = Math.max(1, Math.round(dipH * scale));
@@ -531,8 +548,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   App.init = init;
   App.scale = init.scaleFactor || 1;
-  App.dipW = init.dipWidth;
-  App.dipH = init.dipHeight;
+  // 以实际窗口可视尺寸为准：主进程按 display.bounds 排版，
+  // 而系统可能把覆盖窗裁到工作区，两者不一致时取较小的一个。
+  App.dipW = Math.max(1, Math.min(init.dipWidth, window.innerWidth || init.dipWidth));
+  App.dipH = Math.max(1, Math.min(init.dipHeight, window.innerHeight || init.dipHeight));
   App.windows = Array.isArray(init.windows) ? init.windows : [];
 
   const image = new Image();
@@ -560,7 +579,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     Selection.redraw();
 
     if (init.autoSelect) {
-      App.rect = { ...init.autoSelect };
+      App.rect = clampRectToBounds(init.autoSelect, App.boundsRect);
       App.attachSelection();
     }
 

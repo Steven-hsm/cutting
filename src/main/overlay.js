@@ -36,6 +36,15 @@ function clampRectToBounds(rect, bounds) {
   return { x, y, w, h };
 }
 
+/**
+ * 覆盖窗必须严格等于显示器 bounds。
+ * Windows 创建/显示窗口时会把尺寸限制在显示器工作区（任务栏区域被裁掉），
+ * 只建窗时给尺寸不够，需要显式 setBounds 才能盖住整屏。
+ */
+function fullBounds(bounds) {
+  return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+}
+
 const DATA_URL_PATTERN = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/;
 
 function decodeDataUrl(dataUrl) {
@@ -230,6 +239,7 @@ function presentSession(entriesData, meta) {
 
     win.setAlwaysOnTop(true, 'screen-saver');
     win.setMenuBarVisibility(false);
+    win.setBounds(fullBounds(bounds));
 
     const entry = {
       win,
@@ -319,6 +329,12 @@ function showSessionIfReady(target) {
 
   for (const entry of ordered) {
     if (entry.win.isDestroyed()) continue;
+    // 部分系统会把覆盖窗重新限制到工作区，显示前再对齐一次整屏尺寸
+    try {
+      entry.win.setBounds(fullBounds(entry.display.bounds));
+    } catch (err) {
+      // ignore
+    }
     // 先以 0 不透明度显示，让 DWM 的窗口淡入动画作用在透明窗口上，
     // 之后再立即恢复不透明度：画面直接出现，不会看到从桌面淡入的“闪一下”。
     try {

@@ -1,16 +1,63 @@
 'use strict';
 
 (function () {
-  const state = { el: null, open: false, pos: null, suppressBlur: false };
+  const state = { el: null, open: false, pos: null, suppressBlur: false, keepFocus: false };
 
   function init() {
     state.el = document.getElementById('textbox');
     state.el.addEventListener('keydown', onKeyDown);
     state.el.addEventListener('input', autoSize);
-    state.el.addEventListener('blur', () => {
-      if (state.suppressBlur) return;
-      if (state.open) submit();
+    state.el.addEventListener('blur', (event) => {
+      if (state.suppressBlur || state.keepFocus) return;
+      if (!state.open) return;
+      // 点工具栏/样式浮层（改颜色、字号）不结束输入，改完把焦点还回文本框
+      const next = event.relatedTarget;
+      if (next && next.closest && next.closest('#toolbar, #style-panel')) {
+        refocus();
+        return;
+      }
+      submit();
     });
+
+    // 点工具栏/样式浮层（改颜色、字号）时不要提交文字，松开鼠标后把焦点还回文本框
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!state.open) return;
+        if (!event.target.closest || !event.target.closest('#toolbar, #style-panel')) return;
+        state.keepFocus = true;
+      },
+      true
+    );
+    const releaseFocus = () => {
+      if (!state.keepFocus) return;
+      state.keepFocus = false;
+      if (state.open && document.activeElement !== state.el) state.el.focus();
+    };
+    document.addEventListener('pointerup', releaseFocus, true);
+    document.addEventListener('pointercancel', releaseFocus, true);
+  }
+
+  function refocus() {
+    setTimeout(() => {
+      state.keepFocus = false;
+      if (state.open) state.el.focus();
+    }, 0);
+  }
+
+  /** 把当前工具颜色/字号同步到正在输入的文本框，面板上改字号能即时看到效果 */
+  function syncStyle() {
+    if (!state.open) return;
+    applyStyle();
+    autoSize();
+  }
+
+  function applyStyle() {
+    const style = Editor.getTextStyle();
+    state.el.style.color = style.color;
+    state.el.style.caretColor = style.color;
+    state.el.style.fontSize = `${style.fontSize}px`;
+    state.el.style.lineHeight = `${style.lineHeight}px`;
   }
 
   function autoSize() {
@@ -35,11 +82,7 @@
     state.el.value = '';
 
     // 跟随工具栏选择的文字颜色与字号
-    const style = Editor.getTextStyle();
-    state.el.style.color = style.color;
-    state.el.style.caretColor = style.color;
-    state.el.style.fontSize = `${style.fontSize}px`;
-    state.el.style.lineHeight = `${style.lineHeight}px`;
+    applyStyle();
 
     state.el.classList.remove('hidden');
     state.el.style.left = `${App.rect.x + x}px`;
@@ -47,8 +90,7 @@
     state.el.style.width = '220px';
     state.el.style.height = '28px';
     autoSize();
-    // 输入时收起工具栏/样式浮层，避免挡住选区
-    if (window.Toolbar) Toolbar.setTypingHidden(true);
+    // 工具栏保留在选区外侧，输入过程中仍可切换颜色/字号
     setTimeout(() => state.el.focus(), 0);
   }
 
@@ -108,5 +150,5 @@
     event.stopPropagation();
   }
 
-  window.TextBox = { init, openAt, submit, cancel, isOpen };
+  window.TextBox = { init, openAt, submit, cancel, isOpen, syncStyle };
 })();

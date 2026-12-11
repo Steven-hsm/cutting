@@ -23,7 +23,7 @@
     });
     document.getElementById('ocr-exit').addEventListener('click', () => {
       close();
-      App.setHint('拖动移动 · 拖动控制点调整 · 方向键微调 · Enter 保存');
+      App.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
     });
 
     // 阻止在文字层上的按下事件冒泡到选区/编辑器

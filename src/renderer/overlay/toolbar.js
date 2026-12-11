@@ -63,7 +63,8 @@
     state.buttons.save.addEventListener('click', () => App.confirm());
     state.buttons.cancel.addEventListener('click', () => App.cancelAll());
 
-    for (const swatch of state.el.querySelectorAll('#color-group [data-color]')) {
+    // 颜色小圆点在样式面板里（不是工具栏），必须从 panel 里取
+    for (const swatch of state.panel.querySelectorAll('#color-group [data-color]')) {
       swatch.addEventListener('click', () => applyColor(swatch.dataset.color));
     }
 
@@ -115,6 +116,8 @@
 
   function toggleTool(tool) {
     const next = Editor.getTool() === tool ? null : tool;
+    // 切换到其它工具前先完成正在输入的文字
+    if (next !== 'text' && window.TextBox && TextBox.isOpen()) TextBox.submit();
     setActive(next);
     Editor.setTool(next);
     if (next) App.setHint(toolHint(next));
@@ -256,8 +259,10 @@
 
     const intersects = (ax, ay, aw, ah, bx, by, bw, bh) =>
       ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    // 选区四周的控制点/边框拖动带不能被浮层盖住，否则用户无法拖拽调整选区
+    const guard = 8;
     const insideRect = (x, y, w, h) =>
-      intersects(x, y, w, h, rect.x, rect.y, rect.w, rect.h);
+      intersects(x, y, w, h, rect.x - guard, rect.y - guard, rect.w + guard * 2, rect.h + guard * 2);
     const clampX = (x, w) => Math.max(margin, Math.min(x, screenW - w - margin));
     const clampY = (y, h) => Math.max(margin, Math.min(y, screenH - h - margin));
 
@@ -279,10 +284,10 @@
     addToolbar(rect.x - tw - margin, rect.y);
 
     // 选区几乎占满屏幕（全屏截图）时，上方/下方都没有空间。
-    // 此时把工具栏放在屏幕底部，只覆盖选区最下方一小条，样式面板则放到屏幕顶部。
+    // 此时把工具栏居中放在屏幕底部，尽量让出选区左右两角的控制点。
     if (!toolbarCandidates.length) {
       toolbarCandidates.push({
-        x: clampX(rect.x + rect.w - tw, tw),
+        x: clampX(rect.x + (rect.w - tw) / 2, tw),
         y: clampY(screenH - th - margin, th),
         fallback: true,
       });

@@ -20,6 +20,7 @@
     drawnIndex: 0,
     brushSize: 24,
     color: '#ff3b30',
+    hoverCursor: null,
     textColor: '#ff3b30',
     textSize: 18,
     shapeColor: '#ff3b30',
@@ -128,6 +129,7 @@
     state.blurSource = null;
     state.temp = null;
     state.dragging = false;
+    state.hoverCursor = null;
     if (state.wrap) state.wrap.classList.add('hidden');
     if (state.el) {
       state.el.width = 1;
@@ -138,8 +140,18 @@
   function setPointerMode() {
     if (!state.wrap) return;
     state.wrap.style.pointerEvents = state.tool ? 'auto' : 'none';
+    // 选区边框/控制点悬停时的手型优先，让用户知道可以拖拽调整选区
     state.el.style.cursor =
-      state.tool === 'text' ? 'text' : state.tool === 'mosaic' ? 'crosshair' : 'default';
+      state.hoverCursor ||
+      (state.tool === 'text' ? 'text' : state.tool === 'mosaic' ? 'crosshair' : 'default');
+  }
+
+  /** 选区边框悬停光标，传 null 恢复工具默认光标 */
+  function setHoverCursor(cursor) {
+    const next = cursor || null;
+    if (state.hoverCursor === next) return;
+    state.hoverCursor = next;
+    setPointerMode();
   }
 
   function setTool(tool) {
@@ -147,7 +159,7 @@
     if (state.tool) state.draft = null;
     setPointerMode();
     if (state.tool === 'text') {
-      App.setHint('点击选区输入文字（Ctrl+Enter 完成，Esc 取消）');
+      App.setHint('点击选区输入文字（Ctrl+Enter 完成）· 拖动边框调整选区 · Esc 取消');
     } else if (state.tool === 'mosaic') {
       App.setHint('在选区上按住拖动涂抹马赛克');
     } else if (state.tool === 'rect') {
@@ -167,7 +179,7 @@
     } else if (state.tool === 'blur') {
       App.setHint('拖拽框选需要高斯模糊的区域');
     } else if (App.state === 'selected') {
-      App.setHint('可用工具编辑 · Enter 保存 · Esc 重选');
+      App.setHint('可用工具编辑 · 拖动边框调整选区 · Enter 保存');
     }
   }
 
@@ -190,6 +202,12 @@
     state.color = color;
     state.textColor = color;
     state.shapeColor = color;
+    syncTextBoxStyle();
+  }
+
+  /** 正在输入文字时，颜色/字号改动实时应用到文本框 */
+  function syncTextBoxStyle() {
+    if (window.TextBox && TextBox.isOpen()) TextBox.syncStyle();
   }
 
   function getColor() {
@@ -203,6 +221,7 @@
   function setTextSize(size) {
     const value = Number(size);
     if (Number.isFinite(value)) state.textSize = Math.min(48, Math.max(12, value));
+    syncTextBoxStyle();
   }
 
   function getTextStyle() {
@@ -893,6 +912,7 @@
     clear,
     setTool,
     getTool,
+    setHoverCursor,
     setBrushSize,
     getBrushSize,
     setColor,

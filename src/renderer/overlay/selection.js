@@ -3,6 +3,8 @@
 (function () {
   const HANDLE_SIZE = 7;
   const HIT_RADIUS = 8;
+  // 边框拖动带：沿任意一条边拖动都能缩放，不必精确命中 8 个小方块
+  const EDGE_BAND = 6;
   const MIN_SIZE = 10;
 
   const state = {
@@ -32,7 +34,8 @@
   function init() {
     state.canvas = document.getElementById('mask-canvas');
     state.ctx = state.canvas.getContext('2d');
-    window.addEventListener('pointerdown', onPointerDown);
+    // 捕获阶段监听：选区调整要优先于标注画布，否则选了工具后控制点会被画布抢走
+    window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
@@ -45,7 +48,7 @@
   function onDoubleClick(event) {
     if (App.state !== 'selected' || !App.rect) return;
     if (Editor.getTool() || TextBox.isOpen()) return;
-    if (event.target.closest && event.target.closest('#toolbar')) return;
+    if (event.target.closest && event.target.closest('#toolbar, #style-panel')) return;
     if (!insideRect(event.clientX, event.clientY, App.rect)) return;
     event.preventDefault();
     App.confirm();
@@ -74,15 +77,42 @@
     };
   }
 
-  function handleAt(x, y) {
+  /**
+   * 命中测试：8 个控制点 + 四条边的拖动带。
+   * 命中时返回 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'，否则 null。
+   */
+  function hitZone(x, y) {
     const rect = App.rect;
     if (!rect) return null;
-    const points = handlePoints(rect);
-    for (const [dir, point] of Object.entries(points)) {
+
+    for (const [dir, point] of Object.entries(handlePoints(rect))) {
       if (Math.abs(x - point[0]) <= HIT_RADIUS && Math.abs(y - point[1]) <= HIT_RADIUS) {
         return dir;
       }
     }
+
+    const band = Math.min(EDGE_BAND, rect.w / 4, rect.h / 4);
+    if (!(band > 1)) return null;
+
+    const left = rect.x;
+    const right = rect.x + rect.w;
+    const top = rect.y;
+    const bottom = rect.y + rect.h;
+    if (x < left - band || x > right + band || y < top - band || y > bottom + band) return null;
+
+    const nearLeft = Math.abs(x - left) <= band;
+    const nearRight = Math.abs(x - right) <= band;
+    const nearTop = Math.abs(y - top) <= band;
+    const nearBottom = Math.abs(y - bottom) <= band;
+
+    if (nearTop && nearLeft) return 'nw';
+    if (nearTop && nearRight) return 'ne';
+    if (nearBottom && nearLeft) return 'sw';
+    if (nearBottom && nearRight) return 'se';
+    if (nearLeft) return 'w';
+    if (nearRight) return 'e';
+    if (nearTop) return 'n';
+    if (nearBottom) return 's';
     return null;
   }
 
@@ -101,17 +131,29 @@
 
   function onPointerDown(event) {
     if (event.button !== 0) return;
-    if (event.target.closest && event.target.closest('#toolbar')) return;
+    if (event.target.closest && event.target.closest('#toolbar, #style-panel')) return;
     if (event.target === document.getElementById('textbox')) return;
-    // 文字输入框会通过 blur 自行提交，这里不打断
-    if (TextBox.isOpen()) return;
     // 识图文字层激活时，让文字选择优先
     if (window.TextLayer && TextLayer.isActive()) return;
-    // 正在使用编辑工具时，交给编辑画布处理
-    if (Editor.getTool() && App.state === 'selected') return;
+
+    const selected = App.state === 'selected' && !!App.rect;
+    const dir = selected ? hitZone(event.clientX, event.clientY) : null;
+
+    // 文字输入框开着时：拖边框/控制点 = 先完成输入再调整选区；
+    // 点其它位置 = 只结束输入（第二下点击不会再弹出一个新的输入框）
+    if (TextBox.isOpen()) {
+      TextBox.submit();
+      if (!dir) {
+        event.stopPropagation();
+        return;
+      }
+    }
+
+    // 使用编辑工具时，只有控制点/边框用来调整选区，其余区域交给编辑画布绘制
+    if (Editor.getTool() && selected && !dir) return;
 
     // 通知主进程：当前这块屏幕成为操作目标，其他屏幕清空选区
-    if (App.state !== 'selected') {
+    if (!selected) {
       try {
         window.api.overlay.activate();
       } catch (err) {
@@ -119,14 +161,16 @@
       }
     }
 
-    if (App.state === 'selected' && App.rect) {
-      const dir = handleAt(event.clientX, event.clientY);
+    if (selected) {
       if (dir) {
+        // 阻止编辑画布拿到这次按下，避免一边缩放一边画图
+        event.preventDefault();
+        event.stopPropagation();
         state.mode = 'resize';
         state.dir = dir;
         state.start = clampPoint(event.clientX, event.clientY);
         state.startRect = { ...App.rect };
-        App.setHint('拖动控制点调整选区 · Enter 保存');
+        App.setHint('拖动边框或控制点调整选区 · Enter 保存');
         capture(event);
         return;
       }
@@ -270,6 +314,14 @@
     w: 'ew-resize',
   };
 
+  /** 选框边缘的拖拽光标（含使用标注工具时，否则用户不知道还能拖边框） */
+  function hoverZone(x, y) {
+    if (App.state !== 'selected' || !App.rect) return null;
+    if (TextBox.isOpen()) return null;
+    if (window.TextLayer && TextLayer.isActive()) return null;
+    return hitZone(x, y);
+  }
+
   /** 悬停时识别窗口并高亮，提示可单击选取整窗 */
   function updateHover(x, y) {
     if (Editor.getTool() || TextBox.isOpen() || App.state === 'selected') {
@@ -298,18 +350,18 @@
 
   function updateCursor(x, y) {
     if (!state.canvas) return;
+    const dir = hoverZone(x, y);
+    // 编辑画布盖在选区上方，光标也要同步过去
+    if (window.Editor && Editor.setHoverCursor) Editor.setHoverCursor(dir ? CURSORS[dir] : null);
+    if (dir) {
+      state.canvas.style.cursor = CURSORS[dir];
+      return;
+    }
     if (App.state !== 'selected' || !App.rect || Editor.getTool() || TextBox.isOpen()) {
       state.canvas.style.cursor = 'crosshair';
       return;
     }
-    const dir = handleAt(x, y);
-    if (dir) {
-      state.canvas.style.cursor = CURSORS[dir];
-    } else if (insideRect(x, y, App.rect)) {
-      state.canvas.style.cursor = 'move';
-    } else {
-      state.canvas.style.cursor = 'crosshair';
-    }
+    state.canvas.style.cursor = insideRect(x, y, App.rect) ? 'move' : 'crosshair';
   }
 
   function redraw() {
@@ -360,8 +412,8 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(rect.x + 0.75, rect.y + 0.75, Math.max(0, rect.w - 1.5), Math.max(0, rect.h - 1.5));
 
-      // 选区确定且未使用工具时显示调整控制点
-      if (App.state === 'selected' && !Editor.getTool()) {
+      // 选区确定后始终显示调整控制点（使用标注工具时也要能调整选区）
+      if (App.state === 'selected') {
         const half = HANDLE_SIZE / 2;
         for (const point of Object.values(handlePoints(rect))) {
           ctx.fillStyle = '#ffffff';
