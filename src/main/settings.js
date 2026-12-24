@@ -19,21 +19,28 @@ const SHORTCUT_KEYS = [
 ];
 
 const NEW_DEFAULT_SHORTCUTS = {
+  captureSticker: 'Alt+F3',
+  collectClipboard: 'Alt+F1',
+  panel: 'Alt+F2',
+};
+
+// 0.2.0 使用过的旧默认值，v6 升级到 Alt+F1/F2/F3
+const OLD_STICKER_DEFAULT_SHORTCUTS = {
   captureSticker: 'Ctrl+Alt+X',
   collectClipboard: 'Ctrl+Alt+S',
   panel: 'Ctrl+Shift+E',
 };
 
 const DEFAULTS = {
-  version: 5,
+  version: 6,
   shortcuts: {
     capture: 'F1',
     pinClipboard: 'F3',
     history: 'F2',
     historyDir: 'Ctrl+Alt+D',
-    captureSticker: 'Ctrl+Alt+X',
-    collectClipboard: 'Ctrl+Alt+S',
-    panel: 'Ctrl+Shift+E',
+    captureSticker: 'Alt+F3',
+    collectClipboard: 'Alt+F1',
+    panel: 'Alt+F2',
   },
   autoStart: false,
   explorerMenu: true,
@@ -164,6 +171,21 @@ function normalize(raw) {
       .map((name) => out.shortcuts[name])
       .filter(Boolean);
     out.shortcuts[key] = occupied.includes(defaultValue) ? '' : defaultValue;
+  }
+
+  // v6：表情包相关默认快捷键调整为 Alt+F3 / Alt+F1 / Alt+F2。
+  // 仅迁移仍使用旧默认值的配置；用户自定义过的快捷键保持不变，新默认键被占用时也不迁移。
+  if (raw.version !== DEFAULTS.version) {
+    for (const [key, oldDefault] of Object.entries(OLD_STICKER_DEFAULT_SHORTCUTS)) {
+      if (out.shortcuts[key] !== oldDefault) continue;
+      const newDefault = NEW_DEFAULT_SHORTCUTS[key];
+      const occupied = SHORTCUT_KEYS.filter((name) => name !== key)
+        .map((name) => out.shortcuts[name])
+        .filter(Boolean);
+      if (!occupied.includes(newDefault)) {
+        out.shortcuts[key] = newDefault;
+      }
+    }
   }
   if (typeof raw.saveDir === 'string' && raw.saveDir.trim()) {
     out.saveDir = raw.saveDir.trim();

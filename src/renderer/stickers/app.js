@@ -243,7 +243,7 @@ function renderGrid() {
     if (state.stickers.length === 0) {
       els.emptyTitle.textContent = '还没有收藏表情';
       els.emptyText.textContent =
-        '右键图片文件选择「添加到表情包」，或复制图片后点击屏幕底部提示收藏；也可以按 Ctrl+Alt+X 框选屏幕上的图片。';
+        '右键图片文件选择「添加到表情包」，或复制图片后点击屏幕底部提示收藏；也可以使用截图收藏快捷键框选屏幕上的图片。';
     } else {
       els.emptyTitle.textContent = `「${group ? group.name : ''}」里还没有表情`;
       els.emptyText.textContent = isDefault
