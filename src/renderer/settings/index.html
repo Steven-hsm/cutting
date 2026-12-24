@@ -62,16 +62,29 @@
 
     <section>
       <h2>表情包</h2>
+      <label class="check"><input id="explorer-menu" type="checkbox" /> 资源管理器右键菜单：添加图片到表情包（png / jpg / jpeg / gif / bmp / webp，支持多选）</label>
+      <label class="check"><input id="clipboard-toast" type="checkbox" /> 复制图片时在屏幕底部提示收藏（微信 / QQ / 网页右键复制）</label>
+    </section>
+
+    <section>
+      <h2>目录设置</h2>
       <div class="field">
-        <label for="sticker-dir">数据目录</label>
+        <label for="save-dir">截图保存目录</label>
+        <div class="row">
+          <input id="save-dir" readonly />
+          <button id="btn-browse" type="button">浏览…</button>
+          <button id="btn-open-dir" type="button">打开</button>
+        </div>
+        <div class="hint">截图 / GIF 的保存位置。修改后点击「保存设置」：表情包目录会自动更新为新目录下的 stickers，全部表情数据自动迁移到新目录，旧表情包目录下的数据会被删除。</div>
+      </div>
+      <div class="field">
+        <label for="sticker-dir">表情包目录</label>
         <div class="row">
           <input id="sticker-dir" readonly />
           <button id="btn-open-sticker-dir" type="button">打开</button>
         </div>
-        <div class="hint">表情包目录固定跟随截图目录，位于截图保存目录下的 stickers 文件夹。修改上方「保存目录」并保存设置后，表情包目录会自动更新，全部表情数据自动迁移到新目录，旧表情包目录下的数据会被删除。备份时复制整个表情包目录即可迁移到其它电脑。</div>
+        <div class="hint">固定在截图保存目录下的 stickers 文件夹（含 files\ 图片和 index.json 索引），不能单独修改；备份整个文件夹即可迁移到其它电脑。</div>
       </div>
-      <label class="check"><input id="explorer-menu" type="checkbox" /> 资源管理器右键菜单：添加图片到表情包（png / jpg / jpeg / gif / bmp / webp，支持多选）</label>
-      <label class="check"><input id="clipboard-toast" type="checkbox" /> 复制图片时在屏幕底部提示收藏（微信 / QQ / 网页右键复制）</label>
     </section>
 
     <section>
@@ -120,15 +133,7 @@
     </section>
 
     <section>
-      <h2>保存</h2>
-      <div class="field">
-        <label for="save-dir">保存目录</label>
-        <div class="row">
-          <input id="save-dir" readonly />
-          <button id="btn-browse" type="button">浏览…</button>
-          <button id="btn-open-dir" type="button">打开</button>
-        </div>
-      </div>
+      <h2>历史记录</h2>
       <div class="field">
         <label for="history-limit">历史记录上限</label>
         <input id="history-limit" type="number" min="10" max="2000" step="10" />
