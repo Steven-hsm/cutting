@@ -93,7 +93,8 @@
 #### ⑤ 轻量与数据
 
 - 绿色免安装：无需安装、无需管理员权限，托盘常驻、启动不弹窗（`dist\win-unpacked\Cutting.exe` 或 `npm run dist:portable` 生成的便携版可直接运行）。
-- 所有数据保存在本机 `%APPDATA%\Cutting\stickers`（图片文件 + `index.json` 分组索引）；在设置页或托盘菜单可「打开表情包数据目录」，备份 / 复制该文件夹即可迁移到其它电脑，不需要数据库或联网。
+- 表情包目录固定跟随截图保存目录，位于 `<截图保存目录>\stickers`（图片文件在 `files\`，分组索引为 `index.json`），默认在 `图片\Cutting\stickers`。在设置页的「保存」中修改「保存目录」并保存后，表情包目录会自动更新，全部表情数据自动迁移到新目录，旧表情包目录下的数据会被删除。在设置页或托盘菜单可「打开表情包数据目录」，备份 / 复制该文件夹即可迁移到其它电脑，不需要数据库或联网。
+- 升级旧版本时，原先位于 `%APPDATA%\Cutting\stickers` 的表情数据会自动迁移到截图目录下的 `stickers` 并清理旧数据。
 - 资源管理器右键菜单只写入当前用户注册表 `HKCU`，不需要管理员权限；关闭托盘开关即可移除。
 
 ## 使用
@@ -145,13 +146,13 @@ npm start
 npm run dist
 ```
 
-使用 electron-builder 生成 Windows NSIS 安装包（输出到 `dist/`，安装包文件为 `Cutting Setup 0.2.2.exe`）。开机自启仅在安装后的正式版本中生效。
+使用 electron-builder 生成 Windows NSIS 安装包（输出到 `dist/`，安装包文件为 `Cutting Setup 0.2.3.exe`）。开机自启仅在安装后的正式版本中生效。
 
 需要绿色便携版时：
 
 ```bash
 npm run dist:dir       # 绿色文件夹：dist/win-unpacked/Cutting.exe，可直接运行
-npm run dist:portable  # 单文件便携版：dist/Cutting 0.2.2.exe
+npm run dist:portable  # 单文件便携版：dist/Cutting 0.2.3.exe
 ```
 
 打包前如需重新生成焦点辅助程序 `assets/win-helper.exe`，执行 `npm run helper`（需要系统自带的 .NET Framework 4.x `csc.exe`，仓库中已附带编译好的文件）。
@@ -170,7 +171,7 @@ npm run dist
 - 历史索引：`%APPDATA%\Cutting\history\index.json`
 - 缩略图：`%APPDATA%\Cutting\history\thumbs\`
 - 截图原图：设置中的保存目录（默认 `图片\Cutting`）
-- 表情包图片与索引：`%APPDATA%\Cutting\stickers\`（`files\` 为图片文件，`index.json` 为分组与表情索引）
+- 表情包图片与索引：位于截图保存目录下的 `stickers\`（默认 `图片\Cutting\stickers\`；`files\` 为图片文件，`index.json` 为分组与表情索引）；修改截图保存目录后自动迁移
 
 ## 开发说明
 

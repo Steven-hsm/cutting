@@ -34,7 +34,7 @@ const OLD_STICKER_DEFAULT_SHORTCUTS = {
 };
 
 const DEFAULTS = {
-  version: 7,
+  version: 8,
   shortcuts: {
     capture: 'F1',
     pinClipboard: 'F3',

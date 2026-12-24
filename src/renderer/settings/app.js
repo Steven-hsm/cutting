@@ -353,6 +353,10 @@ async function save() {
   explorerMenuInput.checked = settings.explorerMenu !== false;
   clipboardToastInput.checked = settings.clipboardToast !== false;
   saveDirInput.value = settings.saveDir;
+  if (result.stickerDir) {
+    stickerDirInput.value = result.stickerDir;
+    stickerDirInput.title = result.stickerDir;
+  }
   historyLimitInput.value = settings.historyLimit;
   historyOnTopInput.checked = !!settings.historyOnTop;
   captureDelaySelect.value = String(settings.captureDelay || 0);
@@ -365,7 +369,11 @@ async function save() {
   applyBeautify(settings.beautify || {});
   updateQualityState();
   updateBeautifyState();
-  setStatus('已保存');
+  if (result.stickerMigration) {
+    setStatus(`已保存，并迁移 ${result.stickerMigration.count} 张表情到新的表情包目录`);
+  } else {
+    setStatus('已保存');
+  }
 }
 
 document.getElementById('btn-browse').addEventListener('click', async () => {

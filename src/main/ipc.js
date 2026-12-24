@@ -2,6 +2,7 @@
 
 const { ipcMain, dialog, shell, app, BrowserWindow } = require('electron');
 const fs = require('fs');
+const path = require('path');
 const pin = require('./pin');
 const recording = require('./recording');
 const scrollCapture = require('./scrollCapture');
@@ -201,6 +202,13 @@ function register(deps) {
   ipcMain.handle('settings:save', async (event, patch) => {
     const current = settings.get();
     const incoming = patch && typeof patch === 'object' ? patch : {};
+    const incomingSaveDir =
+      typeof incoming.saveDir === 'string' && incoming.saveDir.trim()
+        ? incoming.saveDir.trim()
+        : current.saveDir;
+    const saveDirChanged =
+      path.resolve(incomingSaveDir).toLowerCase() !== path.resolve(current.saveDir).toLowerCase();
+    let dirMigration = null;
     const incomingShortcuts =
       incoming.shortcuts && typeof incoming.shortcuts === 'object' ? incoming.shortcuts : {};
 
@@ -231,7 +239,7 @@ function register(deps) {
 
     const candidate = {
       shortcuts: candidateShortcuts,
-      saveDir: typeof incoming.saveDir === 'string' ? incoming.saveDir.trim() : current.saveDir,
+      saveDir: incomingSaveDir,
       autoStart: typeof incoming.autoStart === 'boolean' ? incoming.autoStart : current.autoStart,
       explorerMenu,
       clipboardToast:
@@ -282,10 +290,44 @@ function register(deps) {
       }
     }
 
+    // 截图保存目录变化时，表情包目录跟随为 <截图目录>/stickers，自动迁移全部表情并删除旧数据
+    if (saveDirChanged) {
+      const newStickerDir = path.join(path.resolve(incomingSaveDir), 'stickers');
+      try {
+        dirMigration = await stickerStore.migrateTo(newStickerDir);
+      } catch (err) {
+        dirMigration = { ok: false, error: err.message || String(err) };
+      }
+      if (!dirMigration || !dirMigration.ok) {
+        if (shortcutsChanged) {
+          try {
+            shortcuts.applyAll(current.shortcuts);
+          } catch (rollbackErr) {
+            // ignore
+          }
+        }
+        if (explorerMenu !== current.explorerMenu) {
+          contextMenu.setEnabled(current.explorerMenu).catch(() => {});
+        }
+        return {
+          ok: false,
+          error:
+            dirMigration && dirMigration.error
+              ? /^迁移表情包数据失败/.test(dirMigration.error)
+                ? dirMigration.error
+                : `迁移表情包数据失败：${dirMigration.error}`
+              : '迁移表情包数据失败：未知错误',
+        };
+      }
+    }
+
     let saved = null;
     try {
       saved = settings.save(candidate);
     } catch (err) {
+      if (dirMigration && !dirMigration.unchanged && dirMigration.from) {
+        stickerStore.rollbackDirectory(dirMigration.from);
+      }
       if (shortcutsChanged) {
         try {
           shortcuts.applyAll(current.shortcuts);
@@ -299,6 +341,14 @@ function register(deps) {
       return { ok: false, error: `保存设置失败：${err.message || err}` };
     }
 
+    if (dirMigration && !dirMigration.unchanged && dirMigration.from) {
+      const cleaned = stickerStore.cleanupOldDir(dirMigration.from);
+      if (!cleaned.ok) {
+        console.error('[stickers] 清理旧表情包目录失败:', cleaned.error);
+      }
+      panelWindow.send('stickers:changed');
+    }
+
     // 调低上限后立即清理多余的历史记录
     historyStore.applyLimit();
 
@@ -307,7 +357,19 @@ function register(deps) {
     historyWindow.applySettings();
     clipboardWatcher.setEnabled(!!saved.clipboardToast);
     if (refreshTray) refreshTray();
-    return { ok: true, settings: saved };
+    return {
+      ok: true,
+      settings: saved,
+      stickerDir: stickerStore.getDir(),
+      stickerMigration:
+        dirMigration && !dirMigration.unchanged
+          ? {
+              mode: dirMigration.mode,
+              count: dirMigration.count,
+              copiedFiles: dirMigration.copiedFiles,
+            }
+          : null,
+    };
   });
 
   ipcMain.handle('shortcuts:set', (event, payload) => {
