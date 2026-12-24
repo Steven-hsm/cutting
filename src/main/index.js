@@ -145,7 +145,8 @@ if (!app.requestSingleInstanceLock()) {
       const current = settings.get();
       const mode = requestedMode === 'delayed' ? 'region' : requestedMode;
       const delay = current.captureDelay || 0;
-      const applyDelay = delay > 0 && mode !== 'window' && mode !== 'sticker';
+      const applyDelay =
+        delay > 0 && mode !== 'window' && mode !== 'sticker' && mode !== 'gif';
 
       if (applyDelay) {
         tray.notify('延时截图', `${delay} 秒后开始截图`);
@@ -297,6 +298,9 @@ if (!app.requestSingleInstanceLock()) {
       historyDir: () => {
         openHistoryDir();
       },
+      recordGif: () => {
+        startCapture('gif');
+      },
       captureSticker: () => {
         startCapture('sticker');
       },
@@ -346,6 +350,9 @@ if (!app.requestSingleInstanceLock()) {
 
     const trayActions = {
       panel: () => panelWindow.toggle(),
+      recordGif: () => {
+        startCapture('gif');
+      },
       captureSticker: () => {
         startCapture('sticker');
       },

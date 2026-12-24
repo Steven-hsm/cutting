@@ -13,6 +13,7 @@ const SHORTCUT_KEYS = [
   'pinClipboard',
   'history',
   'historyDir',
+  'recordGif',
   'captureSticker',
   'collectClipboard',
   'panel',
@@ -22,6 +23,7 @@ const NEW_DEFAULT_SHORTCUTS = {
   captureSticker: 'Alt+F3',
   collectClipboard: 'Alt+F1',
   panel: 'Alt+F2',
+  recordGif: 'Ctrl+F1',
 };
 
 // 0.2.0 使用过的旧默认值，v6 升级到 Alt+F1/F2/F3
@@ -32,12 +34,13 @@ const OLD_STICKER_DEFAULT_SHORTCUTS = {
 };
 
 const DEFAULTS = {
-  version: 6,
+  version: 7,
   shortcuts: {
     capture: 'F1',
     pinClipboard: 'F3',
     history: 'F2',
     historyDir: 'Ctrl+Alt+D',
+    recordGif: 'Ctrl+F1',
     captureSticker: 'Alt+F3',
     collectClipboard: 'Alt+F1',
     panel: 'Alt+F2',
@@ -153,7 +156,7 @@ function normalize(raw) {
 
   // v4：历史窗口默认快捷键由 Ctrl+Alt+H 改为 F2（仅迁移旧版本配置，
   // 若 F2 已被其他功能占用则保持原快捷键，避免冲突）
-  if (raw.version !== DEFAULTS.version && out.shortcuts.history === LEGACY_HISTORY) {
+  if ((raw.version || 0) < 4 && out.shortcuts.history === LEGACY_HISTORY) {
     const occupied = [
       out.shortcuts.capture,
       out.shortcuts.pinClipboard,
@@ -164,7 +167,8 @@ function normalize(raw) {
     }
   }
 
-  // v5：新增表情包相关快捷键；仅在旧配置缺少这些字段时补默认值，若默认键已被占用则留空
+  // 新增功能（表情包、录屏等）相关快捷键：仅在旧配置缺少这些字段时补默认值，
+  // 若默认键已被其它功能占用则留空，避免升级后出现重复冲突
   for (const [key, defaultValue] of Object.entries(NEW_DEFAULT_SHORTCUTS)) {
     if (Object.prototype.hasOwnProperty.call(rawShortcuts, key)) continue;
     const occupied = SHORTCUT_KEYS.filter((name) => name !== key)
@@ -175,7 +179,7 @@ function normalize(raw) {
 
   // v6：表情包相关默认快捷键调整为 Alt+F3 / Alt+F1 / Alt+F2。
   // 仅迁移仍使用旧默认值的配置；用户自定义过的快捷键保持不变，新默认键被占用时也不迁移。
-  if (raw.version !== DEFAULTS.version) {
+  if ((raw.version || 0) < 6) {
     for (const [key, oldDefault] of Object.entries(OLD_STICKER_DEFAULT_SHORTCUTS)) {
       if (out.shortcuts[key] !== oldDefault) continue;
       const newDefault = NEW_DEFAULT_SHORTCUTS[key];

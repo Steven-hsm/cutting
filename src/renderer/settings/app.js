@@ -4,6 +4,7 @@ const captureInput = document.getElementById('capture-shortcut');
 const pinClipboardInput = document.getElementById('pin-clipboard-shortcut');
 const historyInput = document.getElementById('history-shortcut');
 const historyDirInput = document.getElementById('history-dir-shortcut');
+const recordGifInput = document.getElementById('record-gif-shortcut');
 const panelInput = document.getElementById('panel-shortcut');
 const captureStickerInput = document.getElementById('capture-sticker-shortcut');
 const collectClipboardInput = document.getElementById('collect-clipboard-shortcut');
@@ -36,6 +37,7 @@ const SHORTCUT_INPUTS = {
   pinClipboard: pinClipboardInput,
   history: historyInput,
   historyDir: historyDirInput,
+  recordGif: recordGifInput,
   panel: panelInput,
   captureSticker: captureStickerInput,
   collectClipboard: collectClipboardInput,

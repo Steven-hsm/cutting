@@ -83,6 +83,12 @@ function buildTemplate(actions) {
       click: capture('delayed'),
     },
     {
+      label: '录制 GIF（录屏）',
+      accelerator: accel('recordGif'),
+      registerAccelerator: false,
+      click: () => actions.recordGif(),
+    },
+    {
       label: '贴剪贴板内容',
       accelerator: accel('pinClipboard'),
       registerAccelerator: false,
