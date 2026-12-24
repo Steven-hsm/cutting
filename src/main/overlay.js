@@ -12,6 +12,7 @@ const clipboardHelper = require('./clipboard');
 const recording = require('./recording');
 const scrollCapture = require('./scrollCapture');
 const naming = require('./naming');
+const stickerStore = require('./stickerStore');
 
 // 一次截图会话可能包含多个覆盖窗（每个显示器一个），这些窗口共享同一个 session
 let session = null;
@@ -915,6 +916,48 @@ function isOpen() {
   return !!session;
 }
 
+/**
+ * 截图收藏表情：把框选区域按原始像素写入表情包（不保存文件、不写历史）。
+ */
+function collectSticker(payload, sender) {
+  const entry = entryFor(sender);
+  if (!entry) return { ok: false, error: '截图窗口已关闭' };
+  const png = decodeDataUrl(payload && payload.dataUrl);
+  if (!png || png.mime !== 'png') {
+    cancel();
+    return { ok: false, error: '图片数据无效' };
+  }
+  let image = null;
+  try {
+    image = nativeImage.createFromBuffer(png.buffer);
+  } catch (err) {
+    image = null;
+  }
+  if (!image || image.isEmpty()) {
+    cancel();
+    return { ok: false, error: '图片解析失败' };
+  }
+  const size = image.getSize();
+  const now = new Date();
+  const pad = (value) => String(value).padStart(2, '0');
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const result = stickerStore.addBuffer({
+    buffer: png.buffer,
+    ext: 'png',
+    name: `截图_${stamp}.png`,
+    width: size.width,
+    height: size.height,
+  });
+  cancel();
+  if (!result.ok) return { ok: false, error: result.error || '收藏失败' };
+  return {
+    ok: true,
+    duplicate: !!result.duplicate,
+    width: size.width,
+    height: size.height,
+  };
+}
+
 function debugState() {
   return {
     open: !!session,
@@ -943,4 +986,5 @@ module.exports = {
   openImageFile,
   openClipboardImage,
   debugState,
+  collectSticker,
 };

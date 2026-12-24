@@ -157,6 +157,11 @@ input:focus {
   background: rgba(226, 160, 63, 0.08);
 }
 
+.shortcut-input.saving {
+  border-color: #2f80ed;
+  color: #8fbaff;
+}
+
 .row {
   display: flex;
   gap: 8px;

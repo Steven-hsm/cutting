@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+  />
+  <title>表情包提示</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="card" id="card" data-mode="prompt">
+    <div class="thumb-wrap">
+      <img id="thumb" class="thumb hidden" alt="" />
+      <div id="mode-icon" class="mode-icon">＋</div>
+    </div>
+    <div class="text">
+      <div class="title" id="title">发现一张图片</div>
+      <div class="message" id="message">点击收藏到表情包</div>
+    </div>
+    <div class="hint hidden" id="hint"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

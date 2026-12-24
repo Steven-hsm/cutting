@@ -19,6 +19,7 @@ const App = (window.App = {
   confirming: false,
   pinning: false,
   recognizing: false,
+  stickerSaving: false,
   autoTimer: 0,
   toastTimer: 0,
 
@@ -251,6 +252,14 @@ const App = (window.App = {
     this.state = 'selected';
     Editor.setSelection(this.rect);
     Toolbar.setActive(null);
+    if (this.init.mode === 'sticker') {
+      Toolbar.hide();
+      this.showSizeLabel(this.rect);
+      this.setHint('松开即收藏到表情包…');
+      Selection.redraw();
+      this.collectSticker();
+      return;
+    }
     Toolbar.show();
     this.showSizeLabel(this.rect);
     this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
@@ -460,6 +469,35 @@ const App = (window.App = {
       this.toast(`贴图失败：${err && err.message ? err.message : err}`);
     } finally {
       this.pinning = false;
+    }
+  },
+
+  /** 截图收藏表情：框选松开后按原图像素导出并直接入库，不走保存/剪贴板流程 */
+  async collectSticker() {
+    if (this.stickerSaving) return;
+    if (!this.rect) return;
+    if (TextBox.isOpen()) TextBox.submit();
+    let dataUrl = null;
+    try {
+      const raw = Editor.exportCanvas();
+      dataUrl = raw ? raw.toDataURL('image/png') : null;
+    } catch (err) {
+      this.setHint(`导出失败：${err && err.message ? err.message : err}`);
+      return;
+    }
+    if (!dataUrl) return;
+    this.stickerSaving = true;
+    this.setHint('正在收藏到表情包…');
+    try {
+      const result = await window.api.overlay.sticker({ dataUrl, dipRect: this.rect });
+      if (result && !result.ok) {
+        this.toast(`收藏失败：${result.error || '未知错误'}`);
+        this.setHint('拖动选择区域即可收藏 · Esc 取消');
+        this.stickerSaving = false;
+      }
+    } catch (err) {
+      this.toast(`收藏失败：${err && err.message ? err.message : err}`);
+      this.stickerSaving = false;
     }
   },
 

@@ -4,6 +4,12 @@ const captureInput = document.getElementById('capture-shortcut');
 const pinClipboardInput = document.getElementById('pin-clipboard-shortcut');
 const historyInput = document.getElementById('history-shortcut');
 const historyDirInput = document.getElementById('history-dir-shortcut');
+const panelInput = document.getElementById('panel-shortcut');
+const captureStickerInput = document.getElementById('capture-sticker-shortcut');
+const collectClipboardInput = document.getElementById('collect-clipboard-shortcut');
+const stickerDirInput = document.getElementById('sticker-dir');
+const explorerMenuInput = document.getElementById('explorer-menu');
+const clipboardToastInput = document.getElementById('clipboard-toast');
 const saveDirInput = document.getElementById('save-dir');
 const historyLimitInput = document.getElementById('history-limit');
 const autoStartInput = document.getElementById('auto-start');
@@ -24,6 +30,16 @@ const beautifyRadiusInput = document.getElementById('beautify-radius');
 const beautifyShadowInput = document.getElementById('beautify-shadow');
 const beautifyWatermarkInput = document.getElementById('beautify-watermark');
 const statusEl = document.getElementById('status');
+
+const SHORTCUT_INPUTS = {
+  capture: captureInput,
+  pinClipboard: pinClipboardInput,
+  history: historyInput,
+  historyDir: historyDirInput,
+  panel: panelInput,
+  captureSticker: captureStickerInput,
+  collectClipboard: collectClipboardInput,
+};
 
 const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta', 'AltGraph']);
 
@@ -77,28 +93,91 @@ function setStatus(message, isError) {
   statusEl.classList.toggle('error', !!isError);
 }
 
+function displayValue(value) {
+  return value || '未设置';
+}
+
+function setRecorderValue(input, value) {
+  input.dataset.value = value || '';
+  input.value = displayValue(value || '');
+}
+
+function updateShortcutInputs(shortcuts) {
+  if (!shortcuts) return;
+  for (const [name, input] of Object.entries(SHORTCUT_INPUTS)) {
+    if (Object.prototype.hasOwnProperty.call(shortcuts, name)) {
+      setRecorderValue(input, shortcuts[name]);
+    }
+  }
+}
+
 function beginRecording(input) {
+  if (input.dataset.recording) return;
   input.dataset.value = input.dataset.value || '';
   input.dataset.recording = '1';
   input.classList.add('recording');
   input.value = '请按下快捷键…';
   input.focus();
+  // 录制期间由主进程暂时挂起全局快捷键，保证已占用的组合键也能被输入框接收到
+  window.api.settings.beginShortcutRecord().catch(() => {});
+  setStatus('按下新的组合键（立即生效）；Esc 取消，Backspace 清除');
 }
 
 function stopRecording(input, restore) {
+  const wasRecording = !!input.dataset.recording;
   delete input.dataset.recording;
   input.classList.remove('recording');
   if (restore) {
-    input.value = input.dataset.value || '';
+    input.value = displayValue(input.dataset.value || '');
+    if (wasRecording) {
+      window.api.settings.cancelShortcutRecord().catch(() => {});
+    }
   }
 }
 
-function setupRecorder(input) {
+/**
+ * 记录到新组合键后立即提交主进程：先注册，成功了才保存；
+ * 冲突/被占用时主进程会自动回滚原有快捷键，这里同步恢复输入框显示。
+ */
+async function commitShortcut(input, accelerator) {
+  const name = input.dataset.name;
+  const previous = input.dataset.value || '';
+  delete input.dataset.recording;
+  input.classList.remove('recording');
+  input.classList.add('saving');
+  input.dataset.value = accelerator;
+  input.value = displayValue(accelerator);
+  setStatus('正在应用快捷键…');
+
+  let result = null;
+  try {
+    result = await window.api.settings.setShortcut(name, accelerator);
+  } catch (err) {
+    result = { ok: false, error: (err && err.message) || '设置失败' };
+  }
+  input.classList.remove('saving');
+
+  if (!result || !result.ok) {
+    window.api.settings.cancelShortcutRecord().catch(() => {});
+    input.dataset.value = previous;
+    input.value = displayValue(previous);
+    setStatus(
+      `${(result && result.error) || '快捷键应用失败'}，已恢复为 ${displayValue(previous)}`,
+      true
+    );
+    return;
+  }
+
+  updateShortcutInputs(result.shortcuts || { [name]: accelerator });
+  setStatus(accelerator ? `快捷键已生效：${accelerator}` : '已清除该快捷键');
+}
+
+function setupRecorder(input, name) {
   input.readOnly = true;
+  input.dataset.name = name;
   input.dataset.value = '';
 
   input.addEventListener('click', () => {
-    if (input.dataset.recording) return;
     beginRecording(input);
   });
 
@@ -113,13 +192,12 @@ function setupRecorder(input) {
 
     if (event.key === 'Escape') {
       stopRecording(input, true);
+      setStatus('已取消录制');
       return;
     }
 
     if (event.key === 'Backspace' || event.key === 'Delete') {
-      input.dataset.value = '';
-      input.value = '';
-      stopRecording(input, false);
+      commitShortcut(input, '');
       return;
     }
 
@@ -141,16 +219,8 @@ function setupRecorder(input) {
     }
 
     const accelerator = [...modifiers, baseKey].join('+');
-    input.dataset.value = accelerator;
-    input.value = accelerator;
-    stopRecording(input, false);
-    setStatus('快捷键已记录，点击"保存设置"生效');
+    commitShortcut(input, accelerator);
   });
-}
-
-function setRecorderValue(input, value) {
-  input.dataset.value = value || '';
-  input.value = value || '';
 }
 
 async function load() {
@@ -163,10 +233,11 @@ async function load() {
   }
 
   const settings = result.settings;
-  setRecorderValue(captureInput, settings.shortcuts.capture);
-  setRecorderValue(pinClipboardInput, settings.shortcuts.pinClipboard);
-  setRecorderValue(historyInput, settings.shortcuts.history);
-  setRecorderValue(historyDirInput, settings.shortcuts.historyDir);
+  updateShortcutInputs(settings.shortcuts || {});
+  stickerDirInput.value = result.stickerDir || '';
+  stickerDirInput.title = result.stickerDir || '';
+  explorerMenuInput.checked = settings.explorerMenu !== false;
+  clipboardToastInput.checked = settings.clipboardToast !== false;
   saveDirInput.value = settings.saveDir || '';
   historyLimitInput.value = settings.historyLimit || 200;
   autoStartInput.checked = !!settings.autoStart;
@@ -225,11 +296,6 @@ function updateQualityState() {
 }
 
 async function save() {
-  const capture = captureInput.dataset.value || '';
-  const pinClipboard = pinClipboardInput.dataset.value || '';
-  const history = historyInput.dataset.value || '';
-  const historyDir = historyDirInput.dataset.value || '';
-
   const limit = Number(historyLimitInput.value);
   if (!Number.isFinite(limit) || limit < 10 || limit > 2000) {
     setStatus('历史记录上限需在 10 - 2000 之间', true);
@@ -251,10 +317,12 @@ async function save() {
 
   let result = null;
   try {
+    // 快捷键在录制时已即时生效并保存，这里只需保存其余设置
     result = await window.api.settings.save({
-      shortcuts: { capture, pinClipboard, history, historyDir },
       saveDir: saveDirInput.value,
       autoStart: autoStartInput.checked,
+      explorerMenu: explorerMenuInput.checked,
+      clipboardToast: clipboardToastInput.checked,
       historyLimit: Math.round(limit),
       historyOnTop: historyOnTopInput.checked,
       captureDelay: Number(captureDelaySelect.value),
@@ -273,14 +341,15 @@ async function save() {
 
   if (!result || !result.ok) {
     setStatus((result && result.error) || '保存失败', true);
+    // 右键菜单等设置可能保存失败，重新读取一次真实状态
+    if (result && /右键菜单/.test(result.error || '')) load();
     return;
   }
 
   const settings = result.settings;
-  setRecorderValue(captureInput, settings.shortcuts.capture);
-  setRecorderValue(pinClipboardInput, settings.shortcuts.pinClipboard);
-  setRecorderValue(historyInput, settings.shortcuts.history);
-  setRecorderValue(historyDirInput, settings.shortcuts.historyDir);
+  updateShortcutInputs(settings.shortcuts);
+  explorerMenuInput.checked = settings.explorerMenu !== false;
+  clipboardToastInput.checked = settings.clipboardToast !== false;
   saveDirInput.value = settings.saveDir;
   historyLimitInput.value = settings.historyLimit;
   historyOnTopInput.checked = !!settings.historyOnTop;
@@ -310,23 +379,24 @@ document.getElementById('btn-open-dir').addEventListener('click', async () => {
   if (result && !result.ok) setStatus(result.error || '无法打开目录', true);
 });
 
+document.getElementById('btn-open-sticker-dir').addEventListener('click', async () => {
+  const result = await window.api.stickers.openDir();
+  if (result && !result.ok) setStatus(result.error || '无法打开表情包数据目录', true);
+});
+
 document.getElementById('btn-save').addEventListener('click', save);
 
 imageFormatSelect.addEventListener('change', updateQualityState);
 beautifyEnabledInput.addEventListener('change', updateBeautifyState);
 beautifyBackgroundSelect.addEventListener('change', updateBeautifyState);
 
-// 窗口重新聚焦时同步设置；正在录制快捷键时不打断
+// 窗口重新聚焦 / 托盘切换设置后同步；正在录制或提交快捷键时不打断
 window.api.settings.onReload(() => {
-  if (captureInput.dataset.recording || historyInput.dataset.recording) return;
-  if (document.activeElement && document.activeElement.dataset) {
-    if (document.activeElement.dataset.recording) return;
-  }
+  if (document.querySelector('.shortcut-input.recording, .shortcut-input.saving')) return;
   load();
 });
 
-setupRecorder(captureInput);
-setupRecorder(pinClipboardInput);
-setupRecorder(historyInput);
-setupRecorder(historyDirInput);
+for (const [name, input] of Object.entries(SHORTCUT_INPUTS)) {
+  setupRecorder(input, name);
+}
 load();

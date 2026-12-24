@@ -41,11 +41,37 @@ function buildTemplate(actions) {
   const capture = (mode) => () => actions.capture(mode);
   const accelerator = actions.acceleratorFor || (() => undefined);
   const delay = Number(actions.getDelay ? actions.getDelay() : 0) || 0;
+  const accel = (name) => {
+    const value = accelerator(name);
+    return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+  };
+  const bool = (getter) => !!(getter && getter());
 
   const template = [
     {
+      label: '表情面板',
+      accelerator: accel('panel'),
+      registerAccelerator: false,
+      click: () => actions.panel(),
+    },
+    {
+      label: '截图收藏表情',
+      accelerator: accel('captureSticker'),
+      registerAccelerator: false,
+      click: () => actions.captureSticker(),
+    },
+    {
+      label: '收藏剪贴板图片',
+      accelerator: accel('collectClipboard'),
+      registerAccelerator: false,
+      click: () => actions.collectClipboard(),
+    },
+    { label: '添加图片文件到表情包…', click: () => actions.addStickerFiles() },
+    { label: '打开表情包数据目录', click: () => actions.openStickerDir() },
+    { type: 'separator' },
+    {
       label: '区域截图',
-      accelerator: accelerator('capture'),
+      accelerator: accel('capture'),
       registerAccelerator: false,
       click: capture('region'),
     },
@@ -58,24 +84,43 @@ function buildTemplate(actions) {
     },
     {
       label: '贴剪贴板内容',
-      accelerator: accelerator('pinClipboard'),
+      accelerator: accel('pinClipboard'),
       registerAccelerator: false,
       click: actions.pinClipboard,
     },
     { type: 'separator' },
     {
       label: '截图历史',
-      accelerator: accelerator('history'),
+      accelerator: accel('history'),
       registerAccelerator: false,
       click: actions.history,
     },
     {
       label: '打开历史目录',
-      accelerator: accelerator('historyDir'),
+      accelerator: accel('historyDir'),
       registerAccelerator: false,
       click: actions.openHistoryDir,
     },
     { label: '打开保存目录', click: actions.openSaveDir },
+    { type: 'separator' },
+    {
+      label: '资源管理器右键菜单',
+      type: 'checkbox',
+      checked: bool(actions.isExplorerMenu),
+      click: () => actions.toggleExplorerMenu(),
+    },
+    {
+      label: '复制图片时底部提示收藏',
+      type: 'checkbox',
+      checked: bool(actions.isClipboardToast),
+      click: () => actions.toggleClipboardToast(),
+    },
+    {
+      label: '开机自启',
+      type: 'checkbox',
+      checked: bool(actions.isAutoStart),
+      click: () => actions.toggleAutoStart(),
+    },
     { label: '设置', click: actions.settings },
   ];
 
@@ -91,11 +136,14 @@ function create(actions) {
   if (tray) return tray;
 
   tray = new Tray(loadIcon());
-  tray.setToolTip('Cutting 截图工具');
+  tray.setToolTip('Cutting 截图 & 表情包');
 
   const menu = Menu.buildFromTemplate(buildTemplate(actions));
   tray.setContextMenu(menu);
-  tray.on('double-click', actions.capture.bind(null, 'region'));
+  tray.on('click', () => {
+    if (actions.panel) actions.panel();
+    else actions.capture('region');
+  });
 
   return tray;
 }

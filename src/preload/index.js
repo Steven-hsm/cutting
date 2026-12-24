@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('api', {
     pin: (payload) => invoke('overlay:pin', payload),
     startGif: (payload) => invoke('overlay:start-gif', payload),
     startScroll: (payload) => invoke('overlay:start-scroll', payload),
+    sticker: (payload) => invoke('overlay:sticker', payload),
     cancel: () => ipcRenderer.send('overlay:cancel'),
     activate: () => ipcRenderer.send('overlay:activate'),
     onWindows: (callback) => {
@@ -135,6 +136,8 @@ contextBridge.exposeInMainWorld('api', {
     save: (patch) => invoke('settings:save', patch),
     chooseDir: () => invoke('settings:choose-dir'),
     setShortcut: (name, accelerator) => invoke('shortcuts:set', { name, accelerator }),
+    beginShortcutRecord: () => invoke('shortcuts:begin-record'),
+    cancelShortcutRecord: () => invoke('shortcuts:cancel-record'),
     onReload: (callback) => {
       const listener = () => {
         try {
@@ -145,6 +148,61 @@ contextBridge.exposeInMainWorld('api', {
       };
       ipcRenderer.on('settings:reload', listener);
       return () => ipcRenderer.removeListener('settings:reload', listener);
+    },
+  },
+  stickers: {
+    list: () => invoke('stickers:list'),
+    addFiles: (paths) => invoke('stickers:add-files', paths),
+    chooseFiles: () => invoke('stickers:choose-files'),
+    addClipboard: () => invoke('stickers:add-clipboard'),
+    copy: (id, pngDataUrl) => invoke('stickers:copy', { id, pngDataUrl }),
+    readData: (id) => invoke('stickers:read-data-url', id),
+    remove: (id) => invoke('stickers:remove', id),
+    createGroup: (name) => invoke('stickers:create-group', name),
+    renameGroup: (id, name) => invoke('stickers:rename-group', { id, name }),
+    deleteGroup: (id) => invoke('stickers:delete-group', id),
+    move: (id, groupId) => invoke('stickers:move', { id, groupId }),
+    openDir: () => invoke('stickers:open-dir'),
+    reveal: (id) => invoke('stickers:reveal', id),
+    onChanged: (callback) => {
+      const listener = () => {
+        try {
+          callback();
+        } catch (err) {
+          // ignore
+        }
+      };
+      ipcRenderer.on('stickers:changed', listener);
+      return () => ipcRenderer.removeListener('stickers:changed', listener);
+    },
+  },
+  panel: {
+    hide: () => invoke('panel:hide'),
+    onShown: (callback) => {
+      const listener = () => {
+        try {
+          callback();
+        } catch (err) {
+          // ignore
+        }
+      };
+      ipcRenderer.on('panel:shown', listener);
+      return () => ipcRenderer.removeListener('panel:shown', listener);
+    },
+  },
+  toast: {
+    click: () => invoke('toast:click'),
+    hover: (value) => invoke('toast:hover', !!value),
+    onUpdate: (callback) => {
+      const listener = (event, payload) => {
+        try {
+          callback(payload);
+        } catch (err) {
+          // ignore
+        }
+      };
+      ipcRenderer.on('toast:update', listener);
+      return () => ipcRenderer.removeListener('toast:update', listener);
     },
   },
   files: {

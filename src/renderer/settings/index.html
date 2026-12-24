@@ -12,7 +12,7 @@
 <body>
   <header>
     <h1>Cutting 设置</h1>
-    <p class="subtitle">截图 · 标注 · 马赛克 · 历史记录</p>
+    <p class="subtitle">截图 · 标注 · 表情包 · 历史记录</p>
   </header>
 
   <main>
@@ -21,7 +21,7 @@
       <div class="field">
         <label for="capture-shortcut">截图</label>
         <input id="capture-shortcut" class="shortcut-input" readonly />
-        <div class="hint">点击后按下组合键；Backspace 清除，Esc 取消。若被其他程序占用会提示失败。</div>
+        <div class="hint">点击后按下组合键，立即生效；Backspace 清除，Esc 取消。若与其它功能重复或被其他程序占用，会自动回退到原快捷键。</div>
       </div>
       <div class="field">
         <label for="pin-clipboard-shortcut">贴图（剪贴板）</label>
@@ -38,6 +38,35 @@
         <input id="history-dir-shortcut" class="shortcut-input" readonly />
         <div class="hint">在资源管理器中打开历史索引与缩略图所在目录，默认 Ctrl+Alt+D。</div>
       </div>
+      <div class="field">
+        <label for="panel-shortcut">表情面板</label>
+        <input id="panel-shortcut" class="shortcut-input" readonly />
+        <div class="hint">在任意界面一键唤出/隐藏表情面板（默认 Ctrl+Shift+E），点击表情自动复制，再按 Ctrl+V 粘贴。</div>
+      </div>
+      <div class="field">
+        <label for="capture-sticker-shortcut">截图收藏表情</label>
+        <input id="capture-sticker-shortcut" class="shortcut-input" readonly />
+        <div class="hint">框选屏幕任意区域，松开鼠标即自动入库（默认 Ctrl+Alt+X）；受保护图片、视频画面也能收。</div>
+      </div>
+      <div class="field">
+        <label for="collect-clipboard-shortcut">收藏剪贴板图片</label>
+        <input id="collect-clipboard-shortcut" class="shortcut-input" readonly />
+        <div class="hint">把剪贴板中的图片直接收藏到默认分组（默认 Ctrl+Alt+S）。复制图片时屏幕底部也会弹出可点击的收藏提示。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>表情包</h2>
+      <div class="field">
+        <label for="sticker-dir">数据目录</label>
+        <div class="row">
+          <input id="sticker-dir" readonly />
+          <button id="btn-open-sticker-dir" type="button">打开</button>
+        </div>
+        <div class="hint">表情图片与分组索引都保存在这个文件夹，备份/复制该文件夹即可迁移到其它电脑。数据全部保存在本机，不上传网络。</div>
+      </div>
+      <label class="check"><input id="explorer-menu" type="checkbox" /> 资源管理器右键菜单：添加图片到表情包（png / jpg / jpeg / gif / bmp / webp，支持多选）</label>
+      <label class="check"><input id="clipboard-toast" type="checkbox" /> 复制图片时在屏幕底部提示收藏（微信 / QQ / 网页右键复制）</label>
     </section>
 
     <section>

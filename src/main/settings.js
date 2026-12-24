@@ -8,15 +8,36 @@ const path = require('path');
 const LEGACY_CAPTURE = 'Ctrl+Alt+A';
 const LEGACY_HISTORY = 'Ctrl+Alt+H';
 
+const SHORTCUT_KEYS = [
+  'capture',
+  'pinClipboard',
+  'history',
+  'historyDir',
+  'captureSticker',
+  'collectClipboard',
+  'panel',
+];
+
+const NEW_DEFAULT_SHORTCUTS = {
+  captureSticker: 'Ctrl+Alt+X',
+  collectClipboard: 'Ctrl+Alt+S',
+  panel: 'Ctrl+Shift+E',
+};
+
 const DEFAULTS = {
-  version: 4,
+  version: 5,
   shortcuts: {
     capture: 'F1',
     pinClipboard: 'F3',
     history: 'F2',
     historyDir: 'Ctrl+Alt+D',
+    captureSticker: 'Ctrl+Alt+X',
+    collectClipboard: 'Ctrl+Alt+S',
+    panel: 'Ctrl+Shift+E',
   },
   autoStart: false,
+  explorerMenu: true,
+  clipboardToast: true,
   historyLimit: 200,
   historyOnTop: true,
   captureDelay: 0,
@@ -103,47 +124,55 @@ function normalize(raw) {
 
   const out = { ...base };
 
-  if (raw.shortcuts && typeof raw.shortcuts === 'object') {
-    out.shortcuts = {
-      capture: typeof raw.shortcuts.capture === 'string' ? raw.shortcuts.capture : base.shortcuts.capture,
-      pinClipboard:
-        typeof raw.shortcuts.pinClipboard === 'string'
-          ? raw.shortcuts.pinClipboard
-          : base.shortcuts.pinClipboard,
-      history: typeof raw.shortcuts.history === 'string' ? raw.shortcuts.history : base.shortcuts.history,
-      historyDir:
-        typeof raw.shortcuts.historyDir === 'string'
-          ? raw.shortcuts.historyDir
-          : base.shortcuts.historyDir,
-    };
+  const rawShortcuts =
+    raw.shortcuts && typeof raw.shortcuts === 'object' ? raw.shortcuts : {};
+  out.shortcuts = {};
+  for (const key of SHORTCUT_KEYS) {
+    out.shortcuts[key] =
+      typeof rawShortcuts[key] === 'string' ? rawShortcuts[key] : base.shortcuts[key];
+  }
 
-    // 升级迁移：仍为旧默认值的配置切换到新默认快捷键
-    if (
-      !Object.prototype.hasOwnProperty.call(raw.shortcuts, 'pinClipboard') &&
-      out.shortcuts.capture === LEGACY_CAPTURE &&
-      out.shortcuts.history === LEGACY_HISTORY
-    ) {
-      out.shortcuts.capture = base.shortcuts.capture;
-      out.shortcuts.pinClipboard = base.shortcuts.pinClipboard;
-    }
+  // 升级迁移：仍为旧默认值的配置切换到新默认快捷键
+  if (
+    raw.shortcuts &&
+    typeof raw.shortcuts === 'object' &&
+    !Object.prototype.hasOwnProperty.call(raw.shortcuts, 'pinClipboard') &&
+    out.shortcuts.capture === LEGACY_CAPTURE &&
+    out.shortcuts.history === LEGACY_HISTORY
+  ) {
+    out.shortcuts.capture = base.shortcuts.capture;
+    out.shortcuts.pinClipboard = base.shortcuts.pinClipboard;
+  }
 
-    // v4：历史窗口默认快捷键由 Ctrl+Alt+H 改为 F2（仅迁移旧版本配置，
-    // 若 F2 已被其他功能占用则保持原快捷键，避免冲突）
-    if (raw.version !== DEFAULTS.version && out.shortcuts.history === LEGACY_HISTORY) {
-      const occupied = [
-        out.shortcuts.capture,
-        out.shortcuts.pinClipboard,
-        out.shortcuts.historyDir,
-      ].filter(Boolean);
-      if (!occupied.includes('F2')) {
-        out.shortcuts.history = base.shortcuts.history;
-      }
+  // v4：历史窗口默认快捷键由 Ctrl+Alt+H 改为 F2（仅迁移旧版本配置，
+  // 若 F2 已被其他功能占用则保持原快捷键，避免冲突）
+  if (raw.version !== DEFAULTS.version && out.shortcuts.history === LEGACY_HISTORY) {
+    const occupied = [
+      out.shortcuts.capture,
+      out.shortcuts.pinClipboard,
+      out.shortcuts.historyDir,
+    ].filter(Boolean);
+    if (!occupied.includes('F2')) {
+      out.shortcuts.history = base.shortcuts.history;
     }
+  }
+
+  // v5：新增表情包相关快捷键；仅在旧配置缺少这些字段时补默认值，若默认键已被占用则留空
+  for (const [key, defaultValue] of Object.entries(NEW_DEFAULT_SHORTCUTS)) {
+    if (Object.prototype.hasOwnProperty.call(rawShortcuts, key)) continue;
+    const occupied = SHORTCUT_KEYS.filter((name) => name !== key)
+      .map((name) => out.shortcuts[name])
+      .filter(Boolean);
+    out.shortcuts[key] = occupied.includes(defaultValue) ? '' : defaultValue;
   }
   if (typeof raw.saveDir === 'string' && raw.saveDir.trim()) {
     out.saveDir = raw.saveDir.trim();
   }
   out.autoStart = !!raw.autoStart;
+  out.explorerMenu =
+    typeof raw.explorerMenu === 'boolean' ? raw.explorerMenu : DEFAULTS.explorerMenu;
+  out.clipboardToast =
+    typeof raw.clipboardToast === 'boolean' ? raw.clipboardToast : DEFAULTS.clipboardToast;
   if (Number.isFinite(raw.historyLimit)) {
     out.historyLimit = Math.min(2000, Math.max(10, Math.round(raw.historyLimit)));
   }
@@ -210,8 +239,9 @@ function load() {
     raw &&
     (raw.version !== DEFAULTS.version ||
       !raw.shortcuts ||
-      !Object.prototype.hasOwnProperty.call(raw.shortcuts, 'pinClipboard') ||
-      !Object.prototype.hasOwnProperty.call(raw.shortcuts, 'historyDir'));
+      SHORTCUT_KEYS.some((key) => !Object.prototype.hasOwnProperty.call(raw.shortcuts, key)) ||
+      typeof raw.explorerMenu !== 'boolean' ||
+      typeof raw.clipboardToast !== 'boolean');
   if (needsMigration) {
     try {
       persist(cache);
@@ -241,24 +271,24 @@ function save(patch) {
 
   if (patch && typeof patch === 'object') {
     if (patch.shortcuts && typeof patch.shortcuts === 'object') {
-      merged.shortcuts = {
-        capture: typeof patch.shortcuts.capture === 'string' ? patch.shortcuts.capture : current.shortcuts.capture,
-        pinClipboard:
-          typeof patch.shortcuts.pinClipboard === 'string'
-            ? patch.shortcuts.pinClipboard
-            : current.shortcuts.pinClipboard,
-        history: typeof patch.shortcuts.history === 'string' ? patch.shortcuts.history : current.shortcuts.history,
-        historyDir:
-          typeof patch.shortcuts.historyDir === 'string'
-            ? patch.shortcuts.historyDir
-            : current.shortcuts.historyDir,
-      };
+      merged.shortcuts = { ...current.shortcuts };
+      for (const key of SHORTCUT_KEYS) {
+        if (typeof patch.shortcuts[key] === 'string') {
+          merged.shortcuts[key] = patch.shortcuts[key].trim();
+        }
+      }
     }
     if (typeof patch.saveDir === 'string' && patch.saveDir.trim()) {
       merged.saveDir = patch.saveDir.trim();
     }
     if (typeof patch.autoStart === 'boolean') {
       merged.autoStart = patch.autoStart;
+    }
+    if (typeof patch.explorerMenu === 'boolean') {
+      merged.explorerMenu = patch.explorerMenu;
+    }
+    if (typeof patch.clipboardToast === 'boolean') {
+      merged.clipboardToast = patch.clipboardToast;
     }
     if (Number.isFinite(patch.historyLimit)) {
       merged.historyLimit = patch.historyLimit;
@@ -315,4 +345,5 @@ module.exports = {
   normalize,
   defaultSaveDir,
   settingsPath,
+  SHORTCUT_KEYS,
 };

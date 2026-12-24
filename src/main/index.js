@@ -14,16 +14,58 @@ if (process.env.CUTTING_USER_DATA) {
   app.setPath('userData', process.env.CUTTING_USER_DATA);
 }
 
+const STICKER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp']);
+
+/**
+ * 解析命令行中的 --add-sticker 文件列表（可多个）。
+ * Electron 的 second-instance argv 会夹带 --allow-file-access-from-files 等开关，
+ * 因此这里按图片扩展名挑出文件参数，而不是简单地遇到 "--" 就停止。
+ */
+function extractStickerFiles(argv, baseDir) {
+  const list = Array.isArray(argv) ? argv : [];
+  const start = list.indexOf('--add-sticker');
+  if (start < 0) return [];
+  const files = [];
+  for (let i = start + 1; i < list.length; i += 1) {
+    const token = list[i];
+    if (typeof token !== 'string' || !token.trim()) continue;
+    if (token.startsWith('-')) continue;
+    if (!STICKER_EXTENSIONS.has(path.extname(token).toLowerCase())) continue;
+    const resolved = path.isAbsolute(token)
+      ? token
+      : path.resolve(baseDir || process.cwd(), token);
+    if (!files.includes(resolved)) files.push(resolved);
+  }
+  return files;
+}
+
+const pendingStickerFiles = extractStickerFiles(process.argv, process.cwd());
+let scheduleStickerFlush = null;
+
+function queueStickerFiles(files) {
+  if (!files || !files.length) return;
+  pendingStickerFiles.push(...files);
+  if (scheduleStickerFlush) scheduleStickerFlush();
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (event, argv, workingDirectory) => {
+    if (process.env.CUTTING_DEBUG) {
+      console.log('[cutting] second-instance argv:', JSON.stringify(argv));
+    }
+    const files = extractStickerFiles(argv, workingDirectory);
+    if (files.length) {
+      queueStickerFiles(files);
+      return;
+    }
     // 已在托盘常驻时不弹窗，只做轻提示
     try {
       const settings = require('./settings').get();
       require('./tray').notify(
         'Cutting 已在运行',
-        `截图 ${settings.shortcuts.capture} · 贴剪贴板 ${settings.shortcuts.pinClipboard} · 历史 ${settings.shortcuts.history}`
+        `表情面板 ${settings.shortcuts.panel || '未设置'} · 截图 ${settings.shortcuts.capture} · 历史 ${settings.shortcuts.history}`
       );
     } catch (err) {
       // ignore
@@ -43,8 +85,34 @@ if (!app.requestSingleInstanceLock()) {
     const tray = require('./tray');
     const ipc = require('./ipc');
     const clipboardHelper = require('./clipboard');
+    const stickerStore = require('./stickerStore');
+    const stickerService = require('./stickerService');
+    const panelWindow = require('./panelWindow');
+    const clipboardWatcher = require('./clipboardWatcher');
+    const contextMenu = require('./contextMenu');
+    const startup = require('./startup');
 
     historyStore.init();
+    stickerStore.init();
+
+    let stickerFlushTimer = 0;
+    scheduleStickerFlush = () => {
+      if (stickerFlushTimer) clearTimeout(stickerFlushTimer);
+      stickerFlushTimer = setTimeout(async () => {
+        stickerFlushTimer = 0;
+        const files = pendingStickerFiles.splice(0);
+        if (!files.length) return;
+        try {
+          await stickerService.addFiles(files);
+        } catch (err) {
+          console.error('[cutting] 添加表情包文件失败:', err);
+        }
+      }, 160);
+    };
+    if (pendingStickerFiles.length) scheduleStickerFlush();
+    if (process.env.CUTTING_DEBUG) {
+      console.log('[cutting] pending sticker files:', JSON.stringify(pendingStickerFiles));
+    }
 
     // F3 连按状态：上一次贴出的历史记录 id + 当时的剪贴板指纹。
     // 剪贴板不变时继续往前贴更早的截图；剪贴板变化则重新从对应内容开始。
@@ -77,7 +145,7 @@ if (!app.requestSingleInstanceLock()) {
       const current = settings.get();
       const mode = requestedMode === 'delayed' ? 'region' : requestedMode;
       const delay = current.captureDelay || 0;
-      const applyDelay = delay > 0 && mode !== 'window';
+      const applyDelay = delay > 0 && mode !== 'window' && mode !== 'sticker';
 
       if (applyDelay) {
         tray.notify('延时截图', `${delay} 秒后开始截图`);
@@ -229,9 +297,77 @@ if (!app.requestSingleInstanceLock()) {
       historyDir: () => {
         openHistoryDir();
       },
+      captureSticker: () => {
+        startCapture('sticker');
+      },
+      collectClipboard: () => {
+        stickerService.collectFromClipboard();
+      },
+      panel: () => panelWindow.toggle(),
     });
 
+    const applyAutoStart = (enabled) => {
+      startup.setAutoStart(enabled);
+    };
+
+    const refreshTray = () => tray.refresh(trayActions);
+
+    const toggleExplorerMenu = async () => {
+      const next = !settings.get().explorerMenu;
+      const result = await contextMenu.setEnabled(next);
+      if (!result.ok) {
+        tray.notify('设置资源管理器右键菜单失败', result.error || '未知错误');
+        refreshTray();
+        return;
+      }
+      settings.save({ explorerMenu: next });
+      refreshTray();
+      settingsWindow.sendReload();
+    };
+
+    const toggleClipboardToast = () => {
+      const next = !settings.get().clipboardToast;
+      settings.save({ clipboardToast: next });
+      clipboardWatcher.setEnabled(next);
+      refreshTray();
+      settingsWindow.sendReload();
+    };
+
+    const toggleAutoStart = () => {
+      const next = !settings.get().autoStart;
+      settings.save({ autoStart: next });
+      applyAutoStart(next);
+      refreshTray();
+      settingsWindow.sendReload();
+      if (!app.isPackaged) {
+        tray.notify('开机自启', '安装正式版后生效，当前为开发模式');
+      }
+    };
+
     const trayActions = {
+      panel: () => panelWindow.toggle(),
+      captureSticker: () => {
+        startCapture('sticker');
+      },
+      collectClipboard: () => {
+        stickerService.collectFromClipboard();
+      },
+      addStickerFiles: () => {
+        stickerService.chooseFiles(null).catch((err) => {
+          tray.notify('添加图片失败', (err && err.message) || '未知错误');
+        });
+      },
+      openStickerDir: () => {
+        stickerService.openDataDir().then((result) => {
+          if (result && !result.ok) tray.notify('无法打开表情包目录', result.error || '未知错误');
+        });
+      },
+      toggleExplorerMenu,
+      toggleClipboardToast,
+      toggleAutoStart,
+      isExplorerMenu: () => !!settings.get().explorerMenu,
+      isClipboardToast: () => !!settings.get().clipboardToast,
+      isAutoStart: () => !!settings.get().autoStart,
       capture: (mode) => {
         startCapture(mode || 'region');
       },
@@ -256,17 +392,35 @@ if (!app.requestSingleInstanceLock()) {
       settingsWindow,
       notify: tray.notify,
       capture: startCapture,
-      refreshTray: () => tray.refresh(trayActions),
+      refreshTray,
     });
 
     tray.create(trayActions);
+
+    // 剪贴板监听：复制图片后在屏幕底部弹出可点击的收藏提示
+    clipboardWatcher.setHandler((info) => {
+      if (!settings.get().clipboardToast) return;
+      if (panelWindow.isVisible()) return;
+      stickerService.showClipboardPrompt(info);
+    });
+    clipboardWatcher.setEnabled(!!settings.get().clipboardToast);
+
+    // 同步资源管理器右键菜单（失败不阻塞启动）
+    if (settings.get().explorerMenu) {
+      contextMenu
+        .setEnabled(true)
+        .then((result) => {
+          if (!result.ok) console.error('[cutting] 注册右键菜单失败:', result.error);
+        })
+        .catch((err) => console.error('[cutting] 注册右键菜单失败:', err));
+    }
 
     // 开发期验证托盘菜单排版：设置 CUTTING_DEBUG_MENU=1 启动后自动弹出菜单
     if (process.env.CUTTING_DEBUG_MENU) {
       setTimeout(() => tray.popupForDebug(), 900);
     }
 
-    const registration = shortcuts.applyAll(settings.get().shortcuts);
+    const registration = shortcuts.applyBestEffort(settings.get().shortcuts);
     if (!registration.ok) {
       console.error('[cutting] 快捷键注册失败:', registration.error);
       tray.notify('快捷键注册失败', `${registration.error}，请在设置中修改`);
@@ -274,21 +428,23 @@ if (!app.requestSingleInstanceLock()) {
       console.log('[cutting] 快捷键已注册:', JSON.stringify(shortcuts.getRegistered()));
     }
 
-    if (app.isPackaged) {
-      try {
-        app.setLoginItemSettings({ openAtLogin: !!settings.get().autoStart });
-      } catch (err) {
-        // ignore
-      }
-    }
+    applyAutoStart(!!settings.get().autoStart);
 
     // 启动后静默驻留托盘，不打开任何窗口，快捷键即可直接使用
+    if (process.env.CUTTING_DEBUG_PANEL) {
+      setTimeout(() => panelWindow.show(), 900);
+    }
   });
 
   // 关闭所有窗口后仍保持托盘常驻
   app.on('window-all-closed', () => {});
 
   app.on('will-quit', () => {
+    try {
+      require('./clipboardWatcher').stop();
+    } catch (err) {
+      // ignore
+    }
     try {
       globalShortcut.unregisterAll();
     } catch (err) {

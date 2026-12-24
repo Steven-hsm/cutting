@@ -7,6 +7,13 @@ const recording = require('./recording');
 const scrollCapture = require('./scrollCapture');
 const ocr = require('./ocr');
 const ocrWindow = require('./ocrWindow');
+const contextMenu = require('./contextMenu');
+const clipboardWatcher = require('./clipboardWatcher');
+const stickerStore = require('./stickerStore');
+const stickerService = require('./stickerService');
+const panelWindow = require('./panelWindow');
+const toastWindow = require('./toastWindow');
+const startup = require('./startup');
 
 function register(deps) {
   const {
@@ -22,6 +29,7 @@ function register(deps) {
   } = deps;
 
   historyStore.onChanged(() => historyWindow.send('history:changed'));
+  stickerStore.onChanged(() => panelWindow.send('stickers:changed'));
 
   // ---------- 截图覆盖窗 ----------
   ipcMain.handle('overlay:get-init', (event) => overlay.getInit(event.sender));
@@ -62,6 +70,22 @@ function register(deps) {
       console.error('[scroll] ipc error:', err);
       return { ok: false, error: err.message || '滚动截图启动失败' };
     }
+  });
+  ipcMain.handle('overlay:sticker', (event, payload) => {
+    const result = overlay.collectSticker(payload, event.sender);
+    if (result && result.ok) {
+      if (result.duplicate) {
+        stickerService.showInfoToast('这张图已在表情包中', '同图自动去重，没有重复占用空间');
+      } else {
+        stickerService.showSuccessToast(
+          '已收藏到表情包',
+          `${result.width} × ${result.height} · 已放入默认分组`
+        );
+      }
+    } else if (result) {
+      stickerService.showErrorToast('收藏失败', result.error || '未知错误');
+    }
+    return result;
   });
 
   ipcMain.on('overlay:cancel', () => overlay.cancel());
@@ -171,35 +195,49 @@ function register(deps) {
   ipcMain.handle('settings:get', () => ({
     settings: settings.get(),
     isPackaged: app.isPackaged,
+    stickerDir: stickerStore.getDir(),
   }));
 
-  ipcMain.handle('settings:save', (event, patch) => {
+  ipcMain.handle('settings:save', async (event, patch) => {
     const current = settings.get();
     const incoming = patch && typeof patch === 'object' ? patch : {};
     const incomingShortcuts =
       incoming.shortcuts && typeof incoming.shortcuts === 'object' ? incoming.shortcuts : {};
 
+    const candidateShortcuts = { ...current.shortcuts };
+    if (incoming.shortcuts && typeof incoming.shortcuts === 'object') {
+      for (const key of settings.SHORTCUT_KEYS || Object.keys(candidateShortcuts)) {
+        if (typeof incomingShortcuts[key] === 'string') {
+          candidateShortcuts[key] = incomingShortcuts[key].trim();
+        }
+      }
+    }
+    const values = Object.values(candidateShortcuts).filter(Boolean);
+    if (new Set(values).size !== values.length) {
+      return { ok: false, error: '不同功能的快捷键不能相同' };
+    }
+
+    const explorerMenu =
+      typeof incoming.explorerMenu === 'boolean' ? incoming.explorerMenu : current.explorerMenu;
+    if (explorerMenu !== current.explorerMenu) {
+      const menuResult = await contextMenu.setEnabled(explorerMenu);
+      if (!menuResult.ok) {
+        return {
+          ok: false,
+          error: `设置资源管理器右键菜单失败：${menuResult.error || '未知错误'}`,
+        };
+      }
+    }
+
     const candidate = {
-      shortcuts: {
-        capture:
-          typeof incomingShortcuts.capture === 'string'
-            ? incomingShortcuts.capture.trim()
-            : current.shortcuts.capture,
-        pinClipboard:
-          typeof incomingShortcuts.pinClipboard === 'string'
-            ? incomingShortcuts.pinClipboard.trim()
-            : current.shortcuts.pinClipboard,
-        history:
-          typeof incomingShortcuts.history === 'string'
-            ? incomingShortcuts.history.trim()
-            : current.shortcuts.history,
-        historyDir:
-          typeof incomingShortcuts.historyDir === 'string'
-            ? incomingShortcuts.historyDir.trim()
-            : current.shortcuts.historyDir,
-      },
+      shortcuts: candidateShortcuts,
       saveDir: typeof incoming.saveDir === 'string' ? incoming.saveDir.trim() : current.saveDir,
       autoStart: typeof incoming.autoStart === 'boolean' ? incoming.autoStart : current.autoStart,
+      explorerMenu,
+      clipboardToast:
+        typeof incoming.clipboardToast === 'boolean'
+          ? incoming.clipboardToast
+          : current.clipboardToast,
       historyLimit: Number.isFinite(incoming.historyLimit)
         ? incoming.historyLimit
         : current.historyLimit,
@@ -231,61 +269,186 @@ function register(deps) {
           : current.beautify,
     };
 
-    const values = Object.values(candidate.shortcuts).filter(Boolean);
-    if (new Set(values).size !== values.length) {
-      return { ok: false, error: '不同功能的快捷键不能相同' };
-    }
-
     // 仅在快捷键变化时重新注册，避免修改保存目录等设置时受快捷键占用影响
     const shortcutsChanged =
       JSON.stringify(candidate.shortcuts) !== JSON.stringify(current.shortcuts);
     if (shortcutsChanged) {
       const registration = shortcuts.applyAll(candidate.shortcuts);
       if (!registration.ok) {
+        if (explorerMenu !== current.explorerMenu) {
+          contextMenu.setEnabled(current.explorerMenu).catch(() => {});
+        }
         return { ok: false, error: registration.error };
       }
     }
 
-    const saved = settings.save(candidate);
+    let saved = null;
+    try {
+      saved = settings.save(candidate);
+    } catch (err) {
+      if (shortcutsChanged) {
+        try {
+          shortcuts.applyAll(current.shortcuts);
+        } catch (rollbackErr) {
+          // ignore
+        }
+      }
+      if (explorerMenu !== current.explorerMenu) {
+        contextMenu.setEnabled(current.explorerMenu).catch(() => {});
+      }
+      return { ok: false, error: `保存设置失败：${err.message || err}` };
+    }
 
     // 调低上限后立即清理多余的历史记录
     historyStore.applyLimit();
 
-    if (app.isPackaged) {
-      try {
-        app.setLoginItemSettings({ openAtLogin: !!saved.autoStart });
-      } catch (err) {
-        console.error('[ipc] 设置开机自启失败:', err);
-      }
-    }
+    startup.setAutoStart(!!saved.autoStart);
 
     historyWindow.applySettings();
+    clipboardWatcher.setEnabled(!!saved.clipboardToast);
     if (refreshTray) refreshTray();
     return { ok: true, settings: saved };
   });
 
   ipcMain.handle('shortcuts:set', (event, payload) => {
     const name = payload && payload.name;
-    if (
-      name !== 'capture' &&
-      name !== 'history' &&
-      name !== 'pinClipboard' &&
-      name !== 'historyDir'
-    ) {
+    const allowed = settings.SHORTCUT_KEYS || [
+      'capture',
+      'history',
+      'pinClipboard',
+      'historyDir',
+      'captureSticker',
+      'collectClipboard',
+      'panel',
+    ];
+    if (!allowed.includes(name)) {
+      shortcuts.resume();
       return { ok: false, error: '未知的快捷键名称' };
     }
     const accelerator = typeof payload.accelerator === 'string' ? payload.accelerator.trim() : '';
     const next = { ...settings.get().shortcuts, [name]: accelerator };
     const values = Object.values(next).filter(Boolean);
     if (new Set(values).size !== values.length) {
+      shortcuts.resume();
       return { ok: false, error: '不同功能的快捷键不能相同' };
     }
-    const registration = shortcuts.applyAll(next);
+    const registration = shortcuts.applyAll(next, { required: [name] });
     if (!registration.ok) {
+      shortcuts.resume();
       return { ok: false, error: registration.error };
     }
-    settings.save({ shortcuts: next });
+    try {
+      settings.save({ shortcuts: next });
+    } catch (err) {
+      shortcuts.applyAll(settings.get().shortcuts);
+      return { ok: false, error: `保存快捷键失败：${err.message || err}` };
+    }
     if (refreshTray) refreshTray();
+    return { ok: true, shortcuts: next, accelerator };
+  });
+
+  ipcMain.handle('shortcuts:begin-record', () => {
+    shortcuts.suspend();
+    return { ok: true };
+  });
+
+  ipcMain.handle('shortcuts:cancel-record', () => {
+    shortcuts.resume();
+    return { ok: true };
+  });
+
+  // ---------- 表情包 ----------
+  ipcMain.handle('stickers:list', () => stickerStore.list());
+
+  ipcMain.handle('stickers:add-files', async (event, paths) => {
+    if (!Array.isArray(paths)) return { ok: false, error: '参数无效' };
+    const clean = paths.filter((item) => typeof item === 'string' && item.trim());
+    if (!clean.length) return { ok: false, error: '没有可添加的文件' };
+    return stickerService.addFiles(clean);
+  });
+
+  ipcMain.handle('stickers:choose-files', async (event) => {
+    const release = panelWindow.suspendBlur();
+    try {
+      const parent = BrowserWindow.fromWebContents(event.sender);
+      return await stickerService.chooseFiles(parent);
+    } finally {
+      release();
+    }
+  });
+
+  ipcMain.handle('stickers:add-clipboard', () => stickerService.collectFromClipboard());
+
+  ipcMain.handle('stickers:copy', (event, payload) => {
+    const id = payload && payload.id;
+    if (typeof id !== 'string' || !id) return { ok: false, error: '参数无效' };
+    return stickerService.copySticker(id, payload && payload.pngDataUrl);
+  });
+
+  ipcMain.handle('stickers:read-data-url', async (event, id) => {
+    if (typeof id !== 'string' || !id) return { ok: false, error: '参数无效' };
+    const info = stickerStore.getStickerFile(id);
+    if (!info) return { ok: false, error: '表情不存在' };
+    try {
+      const buffer = await fs.promises.readFile(info.filePath);
+      return {
+        ok: true,
+        dataUrl: `data:${info.mime};base64,${buffer.toString('base64')}`,
+        mime: info.mime,
+      };
+    } catch (err) {
+      return { ok: false, error: '读取表情文件失败' };
+    }
+  });
+
+  ipcMain.handle('stickers:remove', (event, id) => {
+    if (typeof id !== 'string' || !id) return { ok: false, error: '参数无效' };
+    return stickerStore.remove(id);
+  });
+
+  ipcMain.handle('stickers:create-group', (event, name) => stickerStore.createGroup(name));
+
+  ipcMain.handle('stickers:rename-group', (event, payload) => {
+    if (!payload || typeof payload.id !== 'string') return { ok: false, error: '参数无效' };
+    return stickerStore.renameGroup(payload.id, payload.name);
+  });
+
+  ipcMain.handle('stickers:delete-group', (event, id) => {
+    if (typeof id !== 'string' || !id) return { ok: false, error: '参数无效' };
+    return stickerStore.deleteGroup(id);
+  });
+
+  ipcMain.handle('stickers:move', (event, payload) => {
+    if (!payload || typeof payload.id !== 'string' || typeof payload.groupId !== 'string') {
+      return { ok: false, error: '参数无效' };
+    }
+    return stickerStore.moveSticker(payload.id, payload.groupId);
+  });
+
+  ipcMain.handle('stickers:open-dir', () => stickerService.openDataDir());
+
+  ipcMain.handle('stickers:reveal', (event, id) => {
+    if (typeof id !== 'string' || !id) return { ok: false, error: '参数无效' };
+    const info = stickerStore.getStickerFile(id);
+    if (!info) return { ok: false, error: '表情不存在' };
+    try {
+      if (!fs.existsSync(info.filePath)) return { ok: false, error: '表情文件不存在' };
+      shell.showItemInFolder(info.filePath);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err.message || '打开失败' };
+    }
+  });
+
+  // ---------- 表情面板 / 底部提示 ----------
+  ipcMain.handle('panel:hide', async () => {
+    await panelWindow.hide();
+    return { ok: true };
+  });
+
+  ipcMain.handle('toast:click', () => stickerService.handleToastClick());
+  ipcMain.handle('toast:hover', (event, value) => {
+    toastWindow.setHovered(!!value);
     return { ok: true };
   });
 

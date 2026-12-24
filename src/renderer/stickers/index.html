@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+  />
+  <title>表情包</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="panel">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 21c-4.4 0-8.2-2.8-8.2-6.9 0-3.6 2.9-6.5 7.4-10.6l1.6 2.5c2.2-1 4-2 5.5-3.1 1.9 2.2 3.4 4.9 3.4 8.2 0 5.9-4.4 9.9-9.7 9.9z"/><circle cx="9" cy="12.3" r="1.1" class="dark"/><circle cx="15" cy="12.3" r="1.1" class="dark"/><path d="M8.8 16c1.7 1.6 4.7 1.6 6.4 0" class="dark stroke"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">表情包</div>
+          <div class="brand-sub" id="count-label">加载中…</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btn-add" class="action-btn" type="button" title="添加本地图片（可多选）">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          <span>添加图片</span>
+        </button>
+        <button id="btn-settings" class="action-btn icon-only" type="button" title="打开设置">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="表情分组"></nav>
+
+    <main class="grid-wrap" id="grid-wrap">
+      <div class="grid" id="grid"></div>
+      <div class="empty hidden" id="empty">
+        <div class="empty-icon">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="6"/><circle cx="18" cy="21" r="2.2"/><path d="M12 33l8-8 5 5 4-4 7 7"/></svg>
+        </div>
+        <div class="empty-title" id="empty-title">这个分组还没有表情</div>
+        <div class="empty-text" id="empty-text">右键图片文件选择「添加到表情包」，或复制图片后点击屏幕底部提示收藏</div>
+        <button id="empty-add" class="empty-btn" type="button">添加本地图片…</button>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <span class="hint" id="hint">单击复制并关闭 · 拖拽到分组标签移动 · 右键管理</span>
+      <span class="status-toast" id="status-toast"></span>
+    </footer>
+  </div>
+
+  <div id="ctx-menu" class="ctx-menu hidden" role="menu"></div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-message" id="modal-message"></div>
+      <input id="modal-input" class="modal-input hidden" type="text" maxlength="24" autocomplete="off" spellcheck="false" />
+      <div class="modal-error" id="modal-error"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="modal-btn" type="button">取消</button>
+        <button id="modal-confirm" class="modal-btn primary" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

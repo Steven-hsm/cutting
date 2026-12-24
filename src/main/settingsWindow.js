@@ -45,7 +45,19 @@ function open() {
   });
   win.on('closed', () => {
     win = null;
+    // 录制快捷键期间关闭设置窗口：恢复被临时挂起的全局快捷键
+    try {
+      require('./shortcuts').resume();
+    } catch (err) {
+      // ignore
+    }
   });
 }
 
-module.exports = { open };
+function sendReload() {
+  if (win && !win.isDestroyed()) {
+    win.webContents.send('settings:reload');
+  }
+}
+
+module.exports = { open, sendReload };
