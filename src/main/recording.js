@@ -54,6 +54,16 @@ function ensureMediaHandler() {
  * 边框全部位于录制区域外侧，不会进入录屏画面。
  */
 function createFrameWindows({ rect, displayX, displayY }) {
+  if (frameHandle) {
+    frameHandle.update({
+      left: displayX + rect.x,
+      top: displayY + rect.y,
+      width: rect.w,
+      height: rect.h,
+    });
+    frameHandle.show();
+    return;
+  }
   frameHandle = selectionFrame.create({
     left: displayX + rect.x,
     top: displayY + rect.y,
@@ -61,7 +71,27 @@ function createFrameWindows({ rect, displayX, displayY }) {
     height: rect.h,
     label: 'REC',
     tone: 'red',
+    hidden: false,
   });
+}
+
+/** 提前创建隐藏的 REC 边框窗口，避免选区确定后再临时加载 4 个窗口造成停顿 */
+function prewarmFrames() {
+  if (frameHandle) return { ok: true };
+  frameHandle = selectionFrame.create({
+    left: 0,
+    top: 0,
+    width: 2,
+    height: 2,
+    label: 'REC',
+    tone: 'red',
+    hidden: true,
+  });
+  return { ok: true };
+}
+
+function releaseFrames() {
+  destroyFrameWindows();
 }
 
 function destroyFrameWindows() {
@@ -217,7 +247,6 @@ function openWindow({ rect, displayBounds, displayX, displayY, width, height, fo
     state = null;
     controlShown = false;
     unregisterEsc();
-    destroyFrameWindows();
   });
 
   win.loadFile(path.join(__dirname, '..', 'renderer', 'recorder', 'index.html'));
@@ -283,12 +312,17 @@ function prepare({ rect, displayBounds, displayId, displayX, displayY }) {
   if (!rect || !(rect.w > 0) || !(rect.h > 0)) return { ok: false, error: '选区无效' };
   if (win && state) {
     if (state.recording || state.starting) return { ok: true, already: true };
-    state.region = { ...rect };
-    state.displayBounds = { ...displayBounds };
-    state.displayId = displayId;
-    state.displayX = displayX;
-    state.displayY = displayY;
-    return { ok: true, prepared: true };
+    if (String(state.displayId) !== String(displayId)) {
+      // 预热的捕获源在另一块屏幕：关闭旧窗口，按实际选区所在屏幕重新预热
+      closeRecorderWindow(true);
+    } else {
+      state.region = { ...rect };
+      state.displayBounds = { ...displayBounds };
+      state.displayId = displayId;
+      state.displayX = displayX;
+      state.displayY = displayY;
+      return { ok: true, prepared: true };
+    }
   }
   ensureMediaHandler();
   state = buildState({ rect, displayBounds, displayId, displayX, displayY });
@@ -334,7 +368,8 @@ function begin() {
       height: 46,
     });
     if (!placement.overlap || !escOk) {
-      if (win.__cuttingReady) {
+      if (win.__cuttingReady || !win.webContents.isLoading()) {
+        win.__cuttingReady = true;
         if (!escOk) {
           win.show();
           win.focus();
@@ -390,10 +425,17 @@ function isPrepared() {
   return !!(win && state && state.prepared && !state.starting && !state.recording);
 }
 
-function close() {
+function isBusy() {
+  return !!(win && state && (state.recording || state.starting));
+}
+
+function closeRecorderWindow(preserveFrames) {
   unregisterEsc();
-  destroyFrameWindows();
-  if (!win) return;
+  if (!preserveFrames) destroyFrameWindows();
+  if (!win) {
+    state = null;
+    return;
+  }
   const target = win;
   win = null;
   state = null;
@@ -403,6 +445,10 @@ function close() {
   } catch (err) {
     // ignore
   }
+}
+
+function close() {
+  closeRecorderWindow(false);
 }
 
 async function saveGif(payload) {
@@ -495,7 +541,10 @@ module.exports = {
   start,
   prepare,
   begin,
+  prewarmFrames,
+  releaseFrames,
   isPrepared,
+  isBusy,
   getInit,
   current,
   close,

@@ -6,27 +6,30 @@ const path = require('path');
 /**
  * 在选区「外侧」绘制一圈边框，用于 GIF 录制与滚动截图期间标示范围。
  * 边框窗口全部不覆盖录制区域，因此不会出现在截图或录屏画面里。
- * 返回一个句柄，调用 destroy() 关闭全部边框窗口。
+ * 支持 hidden 预创建：先隐藏加载好窗口，真正开始时 update() + show() 立刻出现。
  */
-function create({ left, top, width, height, label = 'REC', tone = 'red' }) {
+function create({ left, top, width, height, label = 'REC', tone = 'red', hidden = false }) {
   const edgeSize = 40;
-  const l = Math.round(left);
-  const t = Math.round(top);
-  const w = Math.max(20, Math.round(width));
-  const h = Math.max(20, Math.round(height));
-
-  // 每侧窗口本身保持 40px（规避 Windows 最小窗口尺寸），
-  // 但只渲染与选区边长完全一致的 4px 细线，四条边首尾相接、不多伸也不外扩。
-  const specs = [
-    { x: l, y: t - edgeSize, width: Math.max(edgeSize, w), height: edgeSize, variant: 'top', len: w },
-    { x: l, y: t + h, width: Math.max(edgeSize, w), height: edgeSize, variant: 'bottom', len: w },
-    { x: l - edgeSize, y: t, width: edgeSize, height: Math.max(edgeSize, h), variant: 'left', len: h },
-    { x: l + w, y: t, width: edgeSize, height: Math.max(edgeSize, h), variant: 'right', len: h },
-  ];
-
   const wins = [];
+  const handle = {
+    shown: !hidden,
+    destroyed: false,
+  };
 
-  for (const spec of specs) {
+  function buildSpecs(l, t, w, h) {
+    const x = Math.round(l);
+    const y = Math.round(t);
+    const widthPx = Math.max(20, Math.round(w));
+    const heightPx = Math.max(20, Math.round(h));
+    return [
+      { x, y: y - edgeSize, width: Math.max(edgeSize, widthPx), height: edgeSize, variant: 'top', len: widthPx },
+      { x, y: y + heightPx, width: Math.max(edgeSize, widthPx), height: edgeSize, variant: 'bottom', len: widthPx },
+      { x: x - edgeSize, y, width: edgeSize, height: Math.max(edgeSize, heightPx), variant: 'left', len: heightPx },
+      { x: x + widthPx, y, width: edgeSize, height: Math.max(edgeSize, heightPx), variant: 'right', len: heightPx },
+    ];
+  }
+
+  function createWindow(spec) {
     const win = new BrowserWindow({
       x: spec.x,
       y: spec.y,
@@ -56,16 +59,53 @@ function create({ left, top, width, height, label = 'REC', tone = 'red' }) {
       query: { label, tone, len: String(spec.len) },
     });
     win.once('ready-to-show', () => {
-      if (!win.isDestroyed()) win.showInactive();
+      if (win.isDestroyed()) return;
+      if (handle.shown) win.showInactive();
     });
-    wins.push(win);
+    return win;
+  }
+
+  const initialSpecs = buildSpecs(left, top, width, height);
+  for (const spec of initialSpecs) {
+    wins.push({ win: createWindow(spec), variant: spec.variant });
   }
 
   return {
-    destroy() {
-      for (const win of wins) {
+    update(next) {
+      if (handle.destroyed || !next) return;
+      const specs = buildSpecs(next.left, next.top, next.width, next.height);
+      for (let i = 0; i < wins.length && i < specs.length; i += 1) {
+        const { win } = wins[i];
+        if (win.isDestroyed()) continue;
         try {
-          win.destroy();
+          win.setBounds({
+            x: specs[i].x,
+            y: specs[i].y,
+            width: specs[i].width,
+            height: specs[i].height,
+          });
+        } catch (err) {
+          // ignore
+        }
+      }
+    },
+    show() {
+      if (handle.destroyed) return;
+      handle.shown = true;
+      for (const { win } of wins) {
+        if (win.isDestroyed()) continue;
+        try {
+          win.showInactive();
+        } catch (err) {
+          // ignore
+        }
+      }
+    },
+    destroy() {
+      handle.destroyed = true;
+      for (const { win } of wins) {
+        try {
+          if (!win.isDestroyed()) win.destroy();
         } catch (err) {
           // ignore
         }

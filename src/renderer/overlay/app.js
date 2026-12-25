@@ -269,10 +269,11 @@ const App = (window.App = {
     if (this.init.mode === 'gif') {
       Toolbar.hide();
       this.showSizeLabel(this.rect);
-      this.setHint('● 录屏：可拖动调整选区 · 1 秒后自动开始录制 · Esc 取消');
+      this.setHint('● 录屏：松开即开始录制…');
       Selection.redraw();
       this.prepareGif();
-      this.beginAutoAction('gif');
+      // 不再等待倒计时：选区确定后立即切换到录屏画面
+      this.startGif();
       return;
     }
     Toolbar.show();
@@ -290,6 +291,20 @@ const App = (window.App = {
     if (!this.init || (this.init.mode !== 'gif' && this.init.autoAction !== 'gif') || !this.rect) return;
     try {
       window.api.overlay.prepareGif({ dipRect: this.rect });
+    } catch (err) {
+      // 预热失败不影响正常开始录制
+    }
+  },
+
+  /** 按下鼠标开始框选时就用占位选区预热捕获流，拖拽结束时流已就绪 */
+  prewarmGif() {
+    if (!this.init || this.init.mode !== 'gif') return;
+    const rect =
+      this.rect && this.rect.w > 0 && this.rect.h > 0
+        ? this.rect
+        : { x: 0, y: 0, w: 2, h: 2 };
+    try {
+      window.api.overlay.prepareGif({ dipRect: rect });
     } catch (err) {
       // 预热失败不影响正常开始录制
     }
@@ -337,10 +352,10 @@ const App = (window.App = {
     if (this.init && this.init.mode === 'gif') {
       Toolbar.hide();
       this.showSizeLabel(this.rect);
-      this.setHint('● 录屏：可拖动调整选区 · 1 秒后自动开始录制 · Esc 取消');
+      this.setHint('● 录屏：松开即开始录制…');
       Selection.redraw();
       this.prepareGif();
-      this.beginAutoAction('gif');
+      this.startGif();
       return;
     }
     Toolbar.show();

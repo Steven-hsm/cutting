@@ -197,6 +197,7 @@
     }
 
     state.mode = 'draw';
+    if (App.recordMode) App.prewarmGif();
     state.start = clampPoint(event.clientX, event.clientY);
     state.pendingWindow = App.recordMode ? null : windowAt(event.clientX, event.clientY);
     App.hoverWindow = null;

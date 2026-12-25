@@ -631,6 +631,35 @@ function ready(sender) {
   if (!entry || !session) return { ok: false };
   entry.ready = true;
   showSessionIfReady(session);
+  // GIF 录屏模式：遮罩显示后立刻在后台预创建 REC 边框与捕获流，
+  // 用户松开鼠标时可以瞬间切换到录屏画面，不再等待窗口加载。
+  if (
+    session &&
+    session.mode === 'gif' &&
+    !session.prewarmed &&
+    String(entry.display.id) === String(session.cursorDisplayId) &&
+    entry.init &&
+    entry.init.autoAction === 'gif'
+  ) {
+    session.prewarmed = true;
+    const context = entry.init;
+    recording.prewarmFrames();
+    setTimeout(() => {
+      if (!session || session.mode !== 'gif') return;
+      recording.prepare({
+        rect: { x: 0, y: 0, w: 2, h: 2 },
+        displayBounds: {
+          x: context.displayX,
+          y: context.displayY,
+          width: context.dipWidth,
+          height: context.dipHeight,
+        },
+        displayId: context.displayId,
+        displayX: context.displayX,
+        displayY: context.displayY,
+      });
+    }, 20);
+  }
   return { ok: true };
 }
 
@@ -641,6 +670,7 @@ function cancel() {
   // 用户取消截图（非开始录制）时，关闭为 GIF 预热但尚未开始的录屏窗口
   try {
     if (recording.isPrepared && recording.isPrepared()) recording.close();
+    else if (recording.isBusy && !recording.isBusy() && recording.releaseFrames) recording.releaseFrames();
   } catch (err) {
     // ignore
   }
