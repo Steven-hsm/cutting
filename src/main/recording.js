@@ -154,7 +154,7 @@ function raiseControlBar() {
   }, 350);
 }
 
-function openWindow({ rect, displayBounds, displayX, displayY, width, height, forceShow, focusBar }) {
+function openWindow({ rect, displayBounds, displayX, displayY, width, height, forceShow, focusBar, hidden }) {
   const barWidth = 214;
   const barHeight = 46;
   const placement = barPosition(rect, displayBounds, displayX, displayY, barWidth, barHeight);
@@ -190,18 +190,26 @@ function openWindow({ rect, displayBounds, displayX, displayY, width, height, fo
   // 不启用内容保护，避免部分显卡/远程环境下窗口被 DWM 隐藏
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setMenuBarVisibility(false);
+  win.__cuttingReady = false;
+  win.__cuttingShowOnReady = false;
+  win.__cuttingFocusBar = false;
 
   win.once('ready-to-show', () => {
     if (!win || win.isDestroyed()) return;
-    if (placement.overlap && !forceShow) {
+    win.__cuttingReady = true;
+    if (win.__cuttingShowOnReady) {
+      win.__cuttingShowOnReady = false;
+      if (win.__cuttingFocusBar) {
+        win.show();
+        win.focus();
+      } else {
+        win.showInactive();
+      }
+      controlShown = true;
+      raiseControlBar();
+    } else {
       controlShown = false;
-      return;
     }
-    if (focusBar) win.show();
-    else win.showInactive();
-    if (focusBar) win.focus();
-    controlShown = true;
-    raiseControlBar();
   });
 
   win.on('closed', () => {
@@ -220,50 +228,143 @@ function openWindow({ rect, displayBounds, displayX, displayY, width, height, fo
  * 开始 GIF 录制。region 为相对显示器左上角的 DIP 矩形。
  */
 function start({ rect, displayBounds, displayId, displayX, displayY }) {
-  if (win) return { ok: false, error: '正在录制中' };
   if (!rect || !(rect.w > 0) || !(rect.h > 0)) {
     return { ok: false, error: '选区无效' };
   }
 
   ensureMediaHandler();
 
-  state = {
-    region: { ...rect },
-    displayBounds: { ...displayBounds },
-    displayId,
-    displayX,
-    displayY,
-    fps: 10,
-    maxSeconds: 60,
-  };
+  if (win && state) {
+    if (state.recording) return { ok: false, error: '正在录制中' };
+    // 已经预热过捕获流：只更新选区，等 overlay 关闭后再真正开始采帧
+    state.region = { ...rect };
+    state.displayBounds = { ...displayBounds };
+    state.displayId = displayId;
+    state.displayX = displayX;
+    state.displayY = displayY;
+    state.starting = true;
+    return { ok: true, prepared: true };
+  }
 
-  // 选区边框位于录制区域外侧，不会进入录制画面
-  createFrameWindows({ rect, displayX, displayY });
-
-  // 全局 Esc 停止：控制条被隐藏/未聚焦时也能结束录制
-  const escOk = registerEsc();
-  const result = openWindow({
+  state = buildState({ rect, displayBounds, displayId, displayX, displayY });
+  state.starting = true;
+  openWindow({
     rect,
     displayBounds,
     displayX,
     displayY,
     width: rect.w,
     height: rect.h,
-    forceShow: !escOk,
-    focusBar: !escOk,
+    hidden: true,
   });
+  return { ok: true };
+}
 
-  if (result && result.ok) {
-    const { barPosition: placement } = result;
-    if (placement && placement.overlap) {
-      if (escOk) {
-        require('./tray').notify('GIF 录制中', '按 Esc 停止并保存');
+function buildState({ rect, displayBounds, displayId, displayX, displayY }) {
+  return {
+    region: { ...rect },
+    displayBounds: { ...displayBounds },
+    displayId,
+    displayX,
+    displayY,
+    fps: 15,
+    maxSeconds: 60,
+    prepared: true,
+    starting: false,
+    recording: false,
+  };
+}
+
+/**
+ * 选区确定后先预热录屏窗口与屏幕捕获流（在倒计时期间完成 getDisplayMedia），
+ * 倒计时结束时只需发送 begin 即可立刻开始采帧。
+ */
+function prepare({ rect, displayBounds, displayId, displayX, displayY }) {
+  if (!rect || !(rect.w > 0) || !(rect.h > 0)) return { ok: false, error: '选区无效' };
+  if (win && state) {
+    if (state.recording || state.starting) return { ok: true, already: true };
+    state.region = { ...rect };
+    state.displayBounds = { ...displayBounds };
+    state.displayId = displayId;
+    state.displayX = displayX;
+    state.displayY = displayY;
+    return { ok: true, prepared: true };
+  }
+  ensureMediaHandler();
+  state = buildState({ rect, displayBounds, displayId, displayX, displayY });
+  openWindow({
+    rect,
+    displayBounds,
+    displayX,
+    displayY,
+    width: rect.w,
+    height: rect.h,
+    hidden: true,
+  });
+  return { ok: true, prepared: true };
+}
+
+/**
+ * overlay 关闭后真正开始录制：显示选区边框与控制条，通知录屏窗口开始采帧。
+ */
+function begin() {
+  if (!win || !state || win.isDestroyed()) return { ok: false, error: '录制窗口已关闭' };
+  if (state.recording) return { ok: true };
+  state.recording = true;
+  state.starting = false;
+
+  // 选区边框位于录制区域外侧，不会进入录制画面
+  createFrameWindows({ rect: state.region, displayX: state.displayX, displayY: state.displayY });
+
+  // 全局 Esc 停止：控制条被隐藏/未聚焦时也能结束录制
+  const escOk = registerEsc();
+  const placement = barPosition(
+    state.region,
+    state.displayBounds,
+    state.displayX,
+    state.displayY,
+    214,
+    46
+  );
+  try {
+    win.setBounds({
+      x: Math.round(placement.x),
+      y: Math.round(placement.y),
+      width: 214,
+      height: 46,
+    });
+    if (!placement.overlap || !escOk) {
+      if (win.__cuttingReady) {
+        if (!escOk) {
+          win.show();
+          win.focus();
+        } else {
+          win.showInactive();
+        }
+        controlShown = true;
+        raiseControlBar();
       } else {
-        require('./tray').notify('GIF 录制中', '控制条无法避开选区，请点击控制条停止');
+        win.__cuttingShowOnReady = true;
+        win.__cuttingFocusBar = !escOk;
       }
     }
+  } catch (err) {
+    // ignore
   }
-  return result;
+
+  win.webContents.send('recorder:begin', {
+    region: state.region,
+    displayBounds: state.displayBounds,
+  });
+
+  if (placement && placement.overlap) {
+    if (escOk) {
+      require('./tray').notify('GIF 录制中', '按 Esc 停止并保存');
+    } else {
+      require('./tray').notify('GIF 录制中', '控制条无法避开选区，请点击控制条停止');
+    }
+  }
+  return { ok: true };
 }
 
 function getInit(sender) {
@@ -273,13 +374,20 @@ function getInit(sender) {
     displayBounds: state.displayBounds,
     fps: state.fps,
     maxSeconds: state.maxSeconds,
+    startNow: !!state.recording,
   };
 }
 
 function current() {
   return {
     active: !!win,
+    prepared: !!(win && state && state.prepared && !state.recording),
+    recording: !!(win && state && state.recording),
   };
+}
+
+function isPrepared() {
+  return !!(win && state && state.prepared && !state.starting && !state.recording);
 }
 
 function close() {
@@ -289,6 +397,7 @@ function close() {
   const target = win;
   win = null;
   state = null;
+  controlShown = false;
   try {
     target.destroy();
   } catch (err) {
@@ -384,6 +493,9 @@ async function saveGif(payload) {
 
 module.exports = {
   start,
+  prepare,
+  begin,
+  isPrepared,
   getInit,
   current,
   close,

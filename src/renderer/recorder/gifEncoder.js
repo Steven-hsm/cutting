@@ -72,21 +72,41 @@
     return out;
   }
 
-  function lzwChunks(indices, minCodeSize) {
+  // 复用一张 1M 项的字典查找表（prefix << 8 | k），避免每帧构建 Map
+  const dictTable = new Int16Array(1 << 20);
+
+  function lzwData(indices, minCodeSize) {
     const clearCode = 1 << minCodeSize;
     const eoiCode = clearCode + 1;
     let codeSize = minCodeSize + 1;
     let nextCode = eoiCode + 1;
-    let table = new Map();
+    dictTable.fill(-1);
     let bits = 0;
     let bitCount = 0;
-    const bytes = [];
+    // 最坏情况下每个像素一个 12bit 码，再加子块长度字节，2 倍长度足够
+    const out = new Uint8Array(Math.ceil(indices.length * 2) + 2048);
+    out[0] = minCodeSize;
+    let pos = 1;
+    let blockStart = pos;
+    out[pos++] = 0;
+    let blockLen = 0;
+
+    const emitByte = (value) => {
+      out[pos++] = value;
+      blockLen += 1;
+      if (blockLen === 255) {
+        out[blockStart] = 255;
+        blockStart = pos;
+        out[pos++] = 0;
+        blockLen = 0;
+      }
+    };
 
     const emit = (code) => {
       bits |= code << bitCount;
       bitCount += codeSize;
       while (bitCount >= 8) {
-        bytes.push(bits & 0xff);
+        emitByte(bits & 0xff);
         bits >>>= 8;
         bitCount -= 8;
       }
@@ -98,9 +118,9 @@
     for (let i = 1; i < indices.length; i += 1) {
       const k = indices[i];
       const key = (prefix << 8) | k;
-      const found = table.get(key);
+      const found = dictTable[key];
 
-      if (found !== undefined) {
+      if (found >= 0) {
         prefix = found;
         continue;
       }
@@ -108,7 +128,7 @@
       emit(prefix);
 
       if (nextCode < 4096) {
-        table.set(key, nextCode);
+        dictTable[key] = nextCode;
         nextCode += 1;
         // 编码器比解码器多一条字典项，因此阈值是 2^codeSize + 1
         if (nextCode === (1 << codeSize) + 1 && codeSize < 12) {
@@ -116,7 +136,7 @@
         }
       } else {
         emit(clearCode);
-        table = new Map();
+        dictTable.fill(-1);
         nextCode = eoiCode + 1;
         codeSize = minCodeSize + 1;
       }
@@ -125,17 +145,11 @@
 
     emit(prefix);
     emit(eoiCode);
-    if (bitCount > 0) bytes.push(bits & 0xff);
-
-    const chunks = [];
-    chunks.push(Uint8Array.of(minCodeSize));
-    for (let i = 0; i < bytes.length; i += 255) {
-      const slice = bytes.slice(i, i + 255);
-      chunks.push(Uint8Array.of(slice.length));
-      chunks.push(Uint8Array.from(slice));
-    }
-    chunks.push(Uint8Array.of(0));
-    return chunks;
+    if (bitCount > 0) emitByte(bits & 0xff);
+    if (blockLen > 0) out[blockStart] = blockLen;
+    else pos = blockStart;
+    out[pos++] = 0; // 子块结束符
+    return out.subarray(0, pos);
   }
 
   function u16(value) {
@@ -172,14 +186,18 @@
       );
     }
 
-    addFrame(indices) {
+    addFrame(indices, delay) {
       if (indices.length !== this.width * this.height) {
         throw new Error('帧尺寸与 GIF 尺寸不一致');
       }
+      const frameDelay =
+        Number.isFinite(delay) && delay > 0
+          ? Math.max(2, Math.min(65535, Math.round(delay)))
+          : this.delay;
       // 图形控制扩展：处置方式=保留，延迟
       this.parts.push(
         Uint8Array.of(0x21, 0xf9, 0x04, 0x04),
-        u16(this.delay),
+        u16(frameDelay),
         Uint8Array.of(0x00, 0x00)
       );
       // 图像描述符
@@ -191,7 +209,7 @@
         u16(this.height),
         Uint8Array.of(0x00)
       );
-      for (const chunk of lzwChunks(indices, 8)) this.parts.push(chunk);
+      this.parts.push(lzwData(indices, 8));
       this.frameCount += 1;
     }
 

@@ -1,7 +1,7 @@
 {
   "name": "cutting",
   "productName": "Cutting",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "author": "Cutting",
   "description": "Windows 截图与表情包工具：快捷键截图、文字标注、贴图、表情包收藏与一键粘贴",
   "main": "src/main/index.js",

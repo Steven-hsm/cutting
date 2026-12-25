@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('api', {
     confirm: (payload) => invoke('overlay:confirm', payload),
     pin: (payload) => invoke('overlay:pin', payload),
     startGif: (payload) => invoke('overlay:start-gif', payload),
+    prepareGif: (payload) => invoke('overlay:prepare-gif', payload),
     startScroll: (payload) => invoke('overlay:start-scroll', payload),
     sticker: (payload) => invoke('overlay:sticker', payload),
     cancel: () => ipcRenderer.send('overlay:cancel'),
@@ -68,6 +69,17 @@ contextBridge.exposeInMainWorld('api', {
       };
       ipcRenderer.on('recorder:stop', listener);
       return () => ipcRenderer.removeListener('recorder:stop', listener);
+    },
+    onBegin: (callback) => {
+      const listener = (event, payload) => {
+        try {
+          callback(payload);
+        } catch (err) {
+          // ignore
+        }
+      };
+      ipcRenderer.on('recorder:begin', listener);
+      return () => ipcRenderer.removeListener('recorder:begin', listener);
     },
   },
   scroll: {

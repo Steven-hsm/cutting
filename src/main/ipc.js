@@ -60,6 +60,7 @@ function register(deps) {
     }
     return result;
   });
+  ipcMain.handle('overlay:prepare-gif', (event, payload) => overlay.prepareGif(payload, event.sender));
   ipcMain.handle('overlay:start-scroll', (event, payload) => {
     try {
       const result = overlay.startScroll(payload, event.sender);

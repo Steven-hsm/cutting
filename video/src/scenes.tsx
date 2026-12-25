@@ -804,7 +804,7 @@ export const RecordScene: React.FC<{ durationInFrames: number }> = ({ durationIn
             <span>一键录屏</span>
           </>
         }
-        subtitle="框选区域 · 2 秒倒计时 · 自动开录"
+        subtitle="框选区域 · 1 秒倒计时 · 自动开录"
       />
 
       <div
@@ -1025,7 +1025,7 @@ export const RecordScene: React.FC<{ durationInFrames: number }> = ({ durationIn
         }}
       >
         <Chip label="框选即录" active={rec} color={colors.coral} />
-        <Chip label="2 秒倒计时" />
+        <Chip label="1 秒倒计时" />
         <Chip label="GIF 自动保存" />
         <Chip label="可粘贴到聊天" />
       </div>

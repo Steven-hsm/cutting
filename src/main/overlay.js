@@ -638,6 +638,12 @@ function cancel() {
   if (!session) return;
   const target = session;
   session = null;
+  // 用户取消截图（非开始录制）时，关闭为 GIF 预热但尚未开始的录屏窗口
+  try {
+    if (recording.isPrepared && recording.isPrepared()) recording.close();
+  } catch (err) {
+    // ignore
+  }
   if (windowListTimer) {
     clearTimeout(windowListTimer);
     windowListTimer = 0;
@@ -718,8 +724,37 @@ function startGif(payload, sender) {
     return { ok: false, error: '选区数据无效' };
   }
 
+  const result = recording.start({
+    rect,
+    displayBounds: {
+      x: context.displayX,
+      y: context.displayY,
+      width: context.dipWidth,
+      height: context.dipHeight,
+    },
+    displayId: context.displayId,
+    displayX: context.displayX,
+    displayY: context.displayY,
+  });
   cancel();
-  return recording.start({
+  if (result && result.ok) {
+    recording.begin();
+  }
+  return result;
+}
+
+/**
+ * 选区确定后预热 GIF 录屏（提前建立屏幕捕获流），倒计时结束时可以立刻开始。
+ */
+function prepareGif(payload, sender) {
+  const entry = entryFor(sender);
+  if (!entry) return { ok: false, error: '截图窗口已关闭' };
+  const context = entry.init;
+  const rect = payload && payload.dipRect;
+  if (!rect || ![rect.x, rect.y, rect.w, rect.h].every((value) => Number.isFinite(value))) {
+    return { ok: false, error: '选区数据无效' };
+  }
+  return recording.prepare({
     rect,
     displayBounds: {
       x: context.displayX,
@@ -977,6 +1012,7 @@ module.exports = {
   confirm,
   pin,
   startGif,
+  prepareGif,
   startScroll,
   getInit,
   ready,

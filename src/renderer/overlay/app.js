@@ -266,13 +266,25 @@ const App = (window.App = {
     Selection.redraw();
 
     if (this.init.autoAction) {
+      if (this.init.autoAction === 'gif') this.prepareGif();
       this.beginAutoAction(this.init.autoAction);
+    }
+  },
+
+  /** 选区确定后提前预热 GIF 录屏，倒计时结束时可以立刻开录 */
+  prepareGif() {
+    if (!this.init || this.init.autoAction !== 'gif' || !this.rect) return;
+    try {
+      window.api.overlay.prepareGif({ dipRect: this.rect });
+    } catch (err) {
+      // 预热失败不影响正常开始录制
     }
   },
 
   beginAutoAction(action) {
     if (this.autoTimer) clearInterval(this.autoTimer);
-    let seconds = 2;
+    // GIF 录屏的捕获流已在选区确定时预热，1 秒倒计时足够移开鼠标并立刻开录
+    let seconds = action === 'gif' ? 1 : 2;
     const label = action === 'gif' ? '录制 GIF' : '滚动截图';
     const update = () => {
       this.setHint(`${seconds} 秒后自动开始${label} · 拖动选区可重新选择 · Esc 取消`);
@@ -311,6 +323,7 @@ const App = (window.App = {
     this.showSizeLabel(this.rect);
     this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
     Selection.redraw();
+    if (this.init && this.init.autoAction === 'gif') this.prepareGif();
   },
 
   resetSelection() {
