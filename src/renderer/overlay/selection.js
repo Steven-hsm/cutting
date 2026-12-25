@@ -17,7 +17,17 @@
     pendingWindow: null,
   };
 
-  const DEFAULT_HINT = '拖动选择区域 · Alt 放大镜 · Esc 取消';
+  function defaultHint() {
+    return App.recordMode
+      ? '● 录屏：拖动框选录制区域 · 松开即开始录制 · Esc 取消'
+      : '拖动选择区域 · Alt 放大镜 · Esc 取消';
+  }
+
+  function adjustHint() {
+    return App.recordMode
+      ? '● 录屏：拖动调整选区 · 松开后自动开始录制'
+      : '拖动边框或控制点调整选区 · Enter 保存';
+  }
 
   /** 找到光标所在的最上层（面积最小）窗口，用于窗口识别 */
   function windowAt(x, y) {
@@ -51,7 +61,8 @@
     if (event.target.closest && event.target.closest('#toolbar, #style-panel')) return;
     if (!insideRect(event.clientX, event.clientY, App.rect)) return;
     event.preventDefault();
-    App.confirm();
+    if (App.recordMode) App.startGif();
+    else App.confirm();
   }
 
   function clampPoint(x, y) {
@@ -170,7 +181,7 @@
         state.dir = dir;
         state.start = clampPoint(event.clientX, event.clientY);
         state.startRect = { ...App.rect };
-        App.setHint('拖动边框或控制点调整选区 · Enter 保存');
+        App.setHint(adjustHint());
         capture(event);
         return;
       }
@@ -178,7 +189,7 @@
         state.mode = 'move';
         state.start = clampPoint(event.clientX, event.clientY);
         state.startRect = { ...App.rect };
-        App.setHint('拖动移动选区 · Enter 保存');
+        App.setHint(App.recordMode ? '● 录屏：拖动移动选区 · 松开后自动开始录制' : '拖动移动选区 · Enter 保存');
         capture(event);
         return;
       }
@@ -187,7 +198,7 @@
 
     state.mode = 'draw';
     state.start = clampPoint(event.clientX, event.clientY);
-    state.pendingWindow = windowAt(event.clientX, event.clientY);
+    state.pendingWindow = App.recordMode ? null : windowAt(event.clientX, event.clientY);
     App.hoverWindow = null;
     App.rect = { x: state.start.x, y: state.start.y, w: 0, h: 0 };
     App.setHint('');
@@ -290,7 +301,7 @@
         App.rect = null;
         redraw();
         App.hideSizeLabel();
-        App.setHint(DEFAULT_HINT);
+        App.setHint(defaultHint());
         App.state = 'selecting';
       }
       return;
@@ -324,11 +335,19 @@
 
   /** 悬停时识别窗口并高亮，提示可单击选取整窗 */
   function updateHover(x, y) {
+    if (App.recordMode) {
+      if (App.hoverWindow) {
+        App.hoverWindow = null;
+        redraw();
+        App.setHint(defaultHint());
+      }
+      return;
+    }
     if (Editor.getTool() || TextBox.isOpen() || App.state === 'selected') {
       if (App.hoverWindow) {
         App.hoverWindow = null;
         redraw();
-        App.setHint(DEFAULT_HINT);
+        App.setHint(defaultHint());
       }
       return;
     }
@@ -344,7 +363,7 @@
     if (match) {
       App.setHint(`单击选取窗口 · ${match.title || '未命名窗口'}`);
     } else {
-      App.setHint(DEFAULT_HINT);
+        App.setHint(defaultHint());
     }
   }
 

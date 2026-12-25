@@ -38,6 +38,11 @@
     state.canvas.height = SAMPLE * ZOOM;
     state.bgCanvas = App.bgCanvas;
     state.bgCtx = App.bgCanvas.getContext('2d', { willReadFrequently: true });
+    // 录屏模式只需要框选区域，不显示放大镜 / 取色器
+    if (App.recordMode) {
+      state.enabled = false;
+      hide();
+    }
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerleave', hide);
@@ -74,6 +79,10 @@
 
   function onPointerMove(event) {
     if (!state.canvas) return;
+    if (App.recordMode) {
+      hide();
+      return;
+    }
     state.lastPointer = { x: event.clientX, y: event.clientY };
 
     // 使用标注工具或输入文字时隐藏放大镜，避免遮挡
@@ -193,6 +202,7 @@
 
   function onKeyDown(event) {
     if (TextBox.isOpen()) return;
+    if (App.recordMode) return;
 
     if (event.key === 'Alt' && !event.repeat) {
       event.preventDefault();

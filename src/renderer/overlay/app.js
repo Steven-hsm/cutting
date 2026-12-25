@@ -22,6 +22,7 @@ const App = (window.App = {
   stickerSaving: false,
   autoTimer: 0,
   toastTimer: 0,
+  recordMode: false,
 
   setupCanvases() {
     const bg = document.getElementById('bg-canvas');
@@ -70,7 +71,8 @@ const App = (window.App = {
       }
       if (event.key === 'Enter' && this.state === 'selected') {
         event.preventDefault();
-        this.confirm();
+        if (this.recordMode) this.startGif();
+        else this.confirm();
         return;
       }
       if (event.key === 'Tab' && this.state === 'selected') {
@@ -89,7 +91,7 @@ const App = (window.App = {
           TextLayer.copySelected();
           return;
         }
-        if (key === 'p' && !event.shiftKey && this.state === 'selected') {
+        if (key === 'p' && !event.shiftKey && this.state === 'selected' && !this.recordMode) {
           event.preventDefault();
           this.pin();
           return;
@@ -129,7 +131,7 @@ const App = (window.App = {
       }
 
       // 工具快捷键
-      if (!event.shiftKey && this.state === 'selected') {
+      if (!event.shiftKey && this.state === 'selected' && !this.recordMode) {
         const toolKeys = {
           t: 'text',
           r: 'rect',
@@ -224,6 +226,10 @@ const App = (window.App = {
   },
 
   handleEscape() {
+    if (this.recordMode) {
+      this.cancelAll();
+      return;
+    }
     if (TextBox.isOpen()) {
       TextBox.cancel();
       return;
@@ -260,20 +266,28 @@ const App = (window.App = {
       this.collectSticker();
       return;
     }
+    if (this.init.mode === 'gif') {
+      Toolbar.hide();
+      this.showSizeLabel(this.rect);
+      this.setHint('● 录屏：可拖动调整选区 · 1 秒后自动开始录制 · Esc 取消');
+      Selection.redraw();
+      this.prepareGif();
+      this.beginAutoAction('gif');
+      return;
+    }
     Toolbar.show();
     this.showSizeLabel(this.rect);
     this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
     Selection.redraw();
 
     if (this.init.autoAction) {
-      if (this.init.autoAction === 'gif') this.prepareGif();
       this.beginAutoAction(this.init.autoAction);
     }
   },
 
   /** 选区确定后提前预热 GIF 录屏，倒计时结束时可以立刻开录 */
   prepareGif() {
-    if (!this.init || this.init.autoAction !== 'gif' || !this.rect) return;
+    if (!this.init || (this.init.mode !== 'gif' && this.init.autoAction !== 'gif') || !this.rect) return;
     try {
       window.api.overlay.prepareGif({ dipRect: this.rect });
     } catch (err) {
@@ -287,7 +301,8 @@ const App = (window.App = {
     let seconds = action === 'gif' ? 1 : 2;
     const label = action === 'gif' ? '录制 GIF' : '滚动截图';
     const update = () => {
-      this.setHint(`${seconds} 秒后自动开始${label} · 拖动选区可重新选择 · Esc 取消`);
+      const prefix = action === 'gif' ? '● 录屏：' : '';
+      this.setHint(`${prefix}${seconds} 秒后自动开始${label} · 拖动选区可重新选择 · Esc 取消`);
     };
     update();
 
@@ -319,6 +334,15 @@ const App = (window.App = {
     this.state = 'selected';
     Editor.setSelection(this.rect, { keepOps: true });
     Toolbar.setActive(null);
+    if (this.init && this.init.mode === 'gif') {
+      Toolbar.hide();
+      this.showSizeLabel(this.rect);
+      this.setHint('● 录屏：可拖动调整选区 · 1 秒后自动开始录制 · Esc 取消');
+      Selection.redraw();
+      this.prepareGif();
+      this.beginAutoAction('gif');
+      return;
+    }
     Toolbar.show();
     this.showSizeLabel(this.rect);
     this.setHint('拖动移动 · 拖动边框/控制点调整 · 方向键微调 · Enter 保存');
@@ -335,7 +359,11 @@ const App = (window.App = {
     Toolbar.hide();
     Toolbar.setActive(null);
     this.hideSizeLabel();
-    this.setHint('拖动选择区域 · Alt 放大镜 · Esc 取消');
+    this.setHint(
+      this.recordMode
+        ? '● 录屏：拖动框选录制区域 · 松开即开始录制 · Esc 取消'
+        : '拖动选择区域 · Alt 放大镜 · Esc 取消'
+    );
     Selection.redraw();
   },
 
@@ -599,6 +627,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   App.init = init;
   App.scale = init.scaleFactor || 1;
+  App.recordMode = init.mode === 'gif';
+  document.body.classList.toggle('record-mode', App.recordMode);
   // 以实际窗口可视尺寸为准：主进程按 display.bounds 排版，
   // 而系统可能把覆盖窗裁到工作区，两者不一致时取较小的一个。
   App.dipW = Math.max(1, Math.min(init.dipWidth, window.innerWidth || init.dipWidth));
@@ -626,7 +656,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       App.deactivate();
     });
 
-    App.setHint('拖动选择区域 · Alt 放大镜 · Esc 取消');
+    App.setHint(
+      App.recordMode
+        ? '● 录屏：拖动框选录制区域 · 松开即开始录制 · Esc 取消'
+        : '拖动选择区域 · Alt 放大镜 · Esc 取消'
+    );
     Selection.redraw();
 
     if (init.autoSelect) {
