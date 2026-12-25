@@ -1,0 +1,53 @@
+{
+  "voice": "Microsoft Huihui Desktop",
+  "rate": 3,
+  "scenes": [
+    {
+      "id": "hook",
+      "segments": [
+        "截图、存表情包，还在来回切窗口？",
+        "试试 Cutting，一个工具全搞定！"
+      ]
+    },
+    {
+      "id": "screenshot",
+      "segments": [
+        "按 F 一 截图，标注、打码、识别文字。",
+        "按住 Control 加 P，图片贴屏对照。"
+      ]
+    },
+    {
+      "id": "record",
+      "segments": [
+        "按 Control 加 F 一 录屏，框选自动开录，G I F 一键保存。"
+      ]
+    },
+    {
+      "id": "collect",
+      "segments": [
+        "看到好图，三种方式收藏。",
+        "右键图片文件、复制图片点提示、按 Alt 加 F 三 截图入库。"
+      ]
+    },
+    {
+      "id": "panel",
+      "segments": [
+        "按 Alt 加 F 二 唤出面板，点一下自动复制。",
+        "Control 加 V 直接粘贴，透明背景和 G I F 动画都能保留。"
+      ]
+    },
+    {
+      "id": "organize",
+      "segments": [
+        "拖拽分组、右键管理，快捷键可视化修改。"
+      ]
+    },
+    {
+      "id": "outro",
+      "segments": [
+        "绿色免安装，数据全在本机。",
+        "Cutting 免费开源，Git Hub 搜索 Steven H S M，点个 Star 支持一下！"
+      ]
+    }
+  ]
+}

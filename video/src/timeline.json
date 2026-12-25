@@ -1,0 +1,144 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "totalFrames": 1633,
+  "totalSeconds": 54.433,
+  "scenes": [
+    {
+      "id": "hook",
+      "startFrame": 0,
+      "durationFrames": 228,
+      "start": 0,
+      "duration": 7.6,
+      "segments": [
+        {
+          "text": "截图、存表情包，还在来回切窗口？",
+          "file": "audio/voice-hook-1.wav",
+          "start": 0.45,
+          "duration": 3.64
+        },
+        {
+          "text": "试试 Cutting，一个工具全搞定！",
+          "file": "audio/voice-hook-2.wav",
+          "start": 4.37,
+          "duration": 2.666
+        }
+      ]
+    },
+    {
+      "id": "screenshot",
+      "startFrame": 228,
+      "durationFrames": 239,
+      "start": 7.6,
+      "duration": 7.967,
+      "segments": [
+        {
+          "text": "按 F 一 截图，标注、打码、识别文字。",
+          "file": "audio/voice-screenshot-1.wav",
+          "start": 0.45,
+          "duration": 3.635
+        },
+        {
+          "text": "按住 Control 加 P，图片贴屏对照。",
+          "file": "audio/voice-screenshot-2.wav",
+          "start": 4.365,
+          "duration": 3.031
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "startFrame": 467,
+      "durationFrames": 176,
+      "start": 15.567,
+      "duration": 5.867,
+      "segments": [
+        {
+          "text": "按 Control 加 F 一 录屏，框选自动开录，G I F 一键保存。",
+          "file": "audio/voice-record-1.wav",
+          "start": 0.45,
+          "duration": 4.861
+        }
+      ]
+    },
+    {
+      "id": "collect",
+      "startFrame": 643,
+      "durationFrames": 269,
+      "start": 21.433,
+      "duration": 8.967,
+      "segments": [
+        {
+          "text": "看到好图，三种方式收藏。",
+          "file": "audio/voice-collect-1.wav",
+          "start": 0.45,
+          "duration": 2.734
+        },
+        {
+          "text": "右键图片文件、复制图片点提示、按 Alt 加 F 三 截图入库。",
+          "file": "audio/voice-collect-2.wav",
+          "start": 3.464,
+          "duration": 4.94
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "startFrame": 912,
+      "durationFrames": 290,
+      "start": 30.4,
+      "duration": 9.667,
+      "segments": [
+        {
+          "text": "按 Alt 加 F 二 唤出面板，点一下自动复制。",
+          "file": "audio/voice-panel-1.wav",
+          "start": 0.45,
+          "duration": 3.657
+        },
+        {
+          "text": "Control 加 V 直接粘贴，透明背景和 G I F 动画都能保留。",
+          "file": "audio/voice-panel-2.wav",
+          "start": 4.387,
+          "duration": 4.699
+        }
+      ]
+    },
+    {
+      "id": "organize",
+      "startFrame": 1202,
+      "durationFrames": 147,
+      "start": 40.067,
+      "duration": 4.9,
+      "segments": [
+        {
+          "text": "拖拽分组、右键管理，快捷键可视化修改。",
+          "file": "audio/voice-organize-1.wav",
+          "start": 0.45,
+          "duration": 3.888
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "startFrame": 1349,
+      "durationFrames": 284,
+      "start": 44.967,
+      "duration": 9.467,
+      "segments": [
+        {
+          "text": "绿色免安装，数据全在本机。",
+          "file": "audio/voice-outro-1.wav",
+          "start": 0.45,
+          "duration": 2.834
+        },
+        {
+          "text": "Cutting 免费开源，Git Hub 搜索 Steven H S M，点个 Star 支持一下！",
+          "file": "audio/voice-outro-2.wav",
+          "start": 3.564,
+          "duration": 5.351
+        }
+      ]
+    }
+  ]
+}

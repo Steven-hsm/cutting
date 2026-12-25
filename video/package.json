@@ -1,0 +1,20 @@
+{
+  "name": "cutting-promo-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "voice": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-voice.ps1",
+    "timeline": "node scripts/build-timeline.js",
+    "music": "python scripts/make-music.py 54.6",
+    "captions": "node scripts/build-srt.js",
+    "render": "remotion render src/index.ts CuttingPromo out/cutting-promo.mp4 --codec=h264 --crf=19 --concurrency=4 --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"",
+    "cover": "remotion still src/index.ts CuttingPromo out/cover.png --frame=170 --browser-executable=\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\""
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  }
+}
