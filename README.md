@@ -148,13 +148,13 @@ npm start
 npm run dist
 ```
 
-使用 electron-builder 生成 Windows NSIS 安装包（输出到 `dist/`，安装包文件为 `Cutting Setup 0.2.7.exe`）。开机自启仅在安装后的正式版本中生效。
+使用 electron-builder 生成 Windows NSIS 安装包（输出到 `dist/`，安装包文件为 `Cutting Setup 0.2.8.exe`）。开机自启仅在安装后的正式版本中生效。
 
 需要绿色便携版时：
 
 ```bash
 npm run dist:dir       # 绿色文件夹：dist/win-unpacked/Cutting.exe，可直接运行
-npm run dist:portable  # 单文件便携版：dist/Cutting 0.2.7.exe
+npm run dist:portable  # 单文件便携版：dist/Cutting 0.2.8.exe
 ```
 
 打包前如需重新生成焦点辅助程序 `assets/win-helper.exe`，执行 `npm run helper`（需要系统自带的 .NET Framework 4.x `csc.exe`，仓库中已附带编译好的文件）。

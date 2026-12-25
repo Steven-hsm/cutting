@@ -6,7 +6,7 @@
   const params = new URLSearchParams(location.search);
   const label = params.get('label') || 'REC';
   const tone = params.get('tone') || 'red';
-  const len = Number(params.get('len')) || 0;
+  let len = Number(params.get('len')) || 0;
 
   document.body.classList.add(`tone-${tone}`);
 
@@ -14,7 +14,11 @@
     document.getElementById('badge').classList.remove('hidden');
     const line = document.getElementById('topline');
     line.classList.remove('hidden');
-    if (len > 0) line.style.width = `${len}px`;
+    window.setFrameLength = (nextLen) => {
+      len = Number(nextLen) || 0;
+      if (len > 0) line.style.width = `${len}px`;
+    };
+    window.setFrameLength(len);
     document.getElementById('badge-label').textContent = label;
     return;
   }
@@ -23,9 +27,13 @@
   if (allowed.includes(variant)) {
     const el = document.getElementById(variant);
     el.classList.remove('hidden');
-    if (len > 0) {
-      if (variant === 'bottom') el.style.width = `${len}px`;
-      else el.style.height = `${len}px`;
-    }
+    window.setFrameLength = (nextLen) => {
+      len = Number(nextLen) || 0;
+      if (len > 0) {
+        if (variant === 'bottom') el.style.width = `${len}px`;
+        else el.style.height = `${len}px`;
+      }
+    };
+    window.setFrameLength(len);
   }
 })();

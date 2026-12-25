@@ -54,6 +54,7 @@ function create({ left, top, width, height, label = 'REC', tone = 'red', hidden 
 
     win.setIgnoreMouseEvents(true);
     win.setAlwaysOnTop(true, 'screen-saver');
+    win.__frameLen = spec.len;
     win.loadFile(path.join(__dirname, '..', 'renderer', 'frame', 'index.html'), {
       hash: spec.variant,
       query: { label, tone, len: String(spec.len) },
@@ -61,6 +62,13 @@ function create({ left, top, width, height, label = 'REC', tone = 'red', hidden 
     win.once('ready-to-show', () => {
       if (win.isDestroyed()) return;
       if (handle.shown) win.showInactive();
+    });
+    win.webContents.once('did-finish-load', () => {
+      if (!win.isDestroyed()) {
+        win.webContents
+          .executeJavaScript(`window.setFrameLength && window.setFrameLength(${Number(win.__frameLen) || 0})`)
+          .catch(() => {});
+      }
     });
     return win;
   }
@@ -77,6 +85,7 @@ function create({ left, top, width, height, label = 'REC', tone = 'red', hidden 
       for (let i = 0; i < wins.length && i < specs.length; i += 1) {
         const { win } = wins[i];
         if (win.isDestroyed()) continue;
+        win.__frameLen = specs[i].len;
         try {
           win.setBounds({
             x: specs[i].x,
@@ -86,6 +95,11 @@ function create({ left, top, width, height, label = 'REC', tone = 'red', hidden 
           });
         } catch (err) {
           // ignore
+        }
+        if (!win.webContents.isLoading()) {
+          win.webContents
+            .executeJavaScript(`window.setFrameLength && window.setFrameLength(${Number(specs[i].len) || 0})`)
+            .catch(() => {});
         }
       }
     },
