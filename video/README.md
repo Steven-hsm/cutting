@@ -1,5 +1,20 @@
 # Cutting 抖音宣传视频
 
+本目录包含两套视频：
+
+1. **综合宣传片**（约 54 秒）：`out/cutting-promo.mp4`
+2. **功能系列 6 支**（每支约 80–90 秒，1080×1920）：
+   - `out/features/screenshot.mp4` 截图与标注
+   - `out/features/record.mp4` GIF 录屏与长截图
+   - `out/features/collect.mp4` 表情包收藏
+   - `out/features/panel.mp4` 表情面板与分组
+   - `out/features/ocr.mp4` OCR 与贴图
+   - `out/features/settings.mp4` 截图历史与效率设置
+   - 文案与发布建议：`scripts/features/publish-copy.md`
+   - 字幕：`out/features/*.srt`；封面：`out/features/covers/*.png`
+
+## 综合宣传片
+
 - 成片：`out/cutting-promo.mp4`（1080 × 1920，30 fps，约 54 秒，H.264 + AAC）
 - 封面：`out/cover.png`
 - 字幕：`out/captions.srt`
@@ -71,3 +86,27 @@ npx remotion still src/index.ts CuttingPromo out/cover.png --frame=170 ^
 ```
 
 > 修改旁白后重新执行第 1–3 步即可，场景时长和字幕会自动跟随旁白时长调整。
+
+## 功能系列（6 支）
+
+每支视频的脚本在 `scripts/features/<slug>.json`，包含旁白、标题、卖点卡片与场景数据；
+旁白由 Windows 系统语音合成，时间线按旁白实际时长自动生成。
+
+```powershell
+# 1. 生成全部功能视频旁白（public/audio/feat-*.wav）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-feature-voices.ps1
+
+# 2. 生成时间线 src/feature-timelines.json 与字幕 out/features/*.srt
+node scripts/build-feature-timelines.js
+
+# 3. 生成 90 秒背景音乐（已生成可跳过）
+python scripts/make-music.py 95 bgm-90.wav
+
+# 4. 依次渲染 6 支视频（1080×1920，30fps，concurrency=1 在 4 核机器上最稳）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/render-features.ps1
+
+# 只渲染某几支
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/render-features.ps1 -Slugs screenshot,record
+```
+
+渲染完成后运行 `node scripts/publish-features.js` 把成片、字幕、封面和发布文案复制到 `../dist/video/features/`。

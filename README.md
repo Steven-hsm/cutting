@@ -4,7 +4,7 @@
 
 > 📖 完整操作手册见 [MANUAL.md](MANUAL.md)
 > 📝 博客发布版使用指南见 [BLOG.md](BLOG.md)
-> 🎬 抖音宣传视频工程见 [video/README.md](video/README.md)（成片：`dist/video/Cutting-Douyin-Promo-1080x1920.mp4`）
+> 🎬 抖音宣传视频工程见 [video/README.md](video/README.md)（综合成片：`dist/video/Cutting-Douyin-Promo-1080x1920.mp4`；功能系列 6 支：`dist/video/features/`，每支约 80–90 秒）
 
 ## 功能
 

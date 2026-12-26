@@ -1,0 +1,132 @@
+{
+  "slug": "panel",
+  "title": "表情面板与分组",
+  "episode": "04",
+  "voice": "Microsoft Huihui Desktop",
+  "rate": 1,
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "hook",
+      "data": {
+        "kicker": "表情包管理神器",
+        "title": "几百张表情",
+        "highlight": "点一下就能粘贴",
+        "subtitle": "Alt+F2 唤出 · 点击即复制 · 拖拽分组",
+        "chips": [
+          "Alt+F2 面板",
+          "点击即复制",
+          "Ctrl+V 粘贴"
+        ],
+        "pains": [
+          {
+            "emoji": "🔍",
+            "text": "表情包找不到"
+          },
+          {
+            "emoji": "📂",
+            "text": "文件夹翻半天"
+          },
+          {
+            "emoji": "📋",
+            "text": "复制粘贴来回切"
+          }
+        ]
+      },
+      "segments": [
+        {
+          "text": "表情包存了几百张，用的时候找不到？翻文件夹翻到怀疑人生！",
+          "tts": "表情包存了几百张，用的时候找不到？翻文件夹翻到怀疑人生！"
+        },
+        {
+          "text": "试试 Cutting，按 Alt+F2，一键唤出表情面板，点一下就能粘贴！",
+          "tts": "试试 Cutting，按 Alt 加 F 二，一键唤出表情面板，点一下就能粘贴！"
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "component": "panelDemo",
+      "data": {
+        "mode": "panel",
+        "title": "Alt+F2 唤出面板",
+        "subtitle": "顶部切换分组 · 点击自动复制 · 自动隐藏",
+        "chips": [
+          "顶部切换分组",
+          "点击自动复制",
+          "自动隐藏",
+          "恢复原应用焦点"
+        ]
+      },
+      "segments": [
+        {
+          "text": "顶部标签切换分组，单击表情自动复制，面板立刻隐藏，焦点回到原来的聊天窗口。",
+          "tts": "顶部标签切换分组，单击表情自动复制，面板立刻隐藏，焦点回到原来的聊天窗口。"
+        },
+        {
+          "text": "按 Ctrl+V，直接粘贴到微信、QQ、浏览器、Word、PS，完全不用切来切去。",
+          "tts": "按 Control 加 V，直接粘贴到微信、Q Q、浏览器、Word、P S，完全不用切来切去。"
+        }
+      ]
+    },
+    {
+      "id": "paste",
+      "component": "panelDemo",
+      "data": {
+        "mode": "paste",
+        "title": "粘贴即用",
+        "subtitle": "PNG 透明背景 · GIF 保留动画",
+        "chips": [
+          "PNG 透明背景",
+          "WebP/BMP 自动转 PNG",
+          "GIF 文件复制",
+          "Ctrl+V 粘贴"
+        ]
+      },
+      "segments": [
+        {
+          "text": "PNG 保留透明背景，WebP、BMP 自动转成 PNG；GIF 以文件形式复制，聊天里粘贴还能保留动画。",
+          "tts": "P N G 保留透明背景，Web P、B M P 自动转成 P N G；G I F 以文件形式复制，聊天里粘贴还能保留动画。"
+        },
+        {
+          "text": "点击表情后自动恢复原应用焦点，粘贴一气呵成。",
+          "tts": "点击表情后自动恢复原应用焦点，粘贴一气呵成。"
+        }
+      ]
+    },
+    {
+      "id": "organize",
+      "component": "organizeDemo",
+      "data": {
+        "title": "分组整理",
+        "subtitle": "新建/重命名/删除 · 拖拽移动 · 右键管理",
+        "chips": [
+          "拖拽到分组标签",
+          "右键移动/删除",
+          "默认分组受保护",
+          "删分组自动回默认"
+        ]
+      },
+      "segments": [
+        {
+          "text": "点击加号新建分组，右键标签重命名或删除；表情拖到分组标签就能移动，右键还能打开文件夹或删除。",
+          "tts": "点击加号新建分组，右键标签重命名或删除；表情拖到分组标签就能移动，右键还能打开文件夹或删除。"
+        },
+        {
+          "text": "默认分组受保护，删分组表情自动移回默认分组，不怕误删。",
+          "tts": "默认分组受保护，删分组表情自动移回默认分组，不怕误删。"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "component": "cta",
+      "segments": [
+        {
+          "text": "Cutting 免费开源，绿色免安装，数据全在本机；GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+          "tts": "Cutting 免费开源，绿色免安装，数据全在本机；Git Hub 搜索 Steven H S M，点个 Star 支持一下！"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "slug": "screenshot",
+  "title": "截图与标注",
+  "episode": "01",
+  "voice": "Microsoft Huihui Desktop",
+  "rate": 1,
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "hook",
+      "data": {
+        "kicker": "截图党的效率外挂",
+        "title": "截图 + 标注",
+        "highlight": "一个快捷键搞定",
+        "subtitle": "F1 随手截 · 标注打码 · 贴屏对照",
+        "chips": [
+          "F1 截图",
+          "Ctrl+P 贴屏",
+          "F2 历史"
+        ],
+        "pains": [
+          {
+            "emoji": "📱",
+            "text": "微信截图没标注"
+          },
+          {
+            "emoji": "🖼️",
+            "text": "打码还要开 PS"
+          },
+          {
+            "emoji": "💻",
+            "text": "对照文档来回切"
+          }
+        ]
+      },
+      "segments": [
+        {
+          "text": "还在用微信截图？标注要另外开软件？",
+          "tts": "还在用微信截图？标注要另外开软件？"
+        },
+        {
+          "text": "试试 Cutting，按 F1，截图标注一步到位！",
+          "tts": "试试 Cutting，按 F 一，截图标注一步到位！"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "component": "screenshotDemo",
+      "data": {
+        "variant": "select",
+        "title": "F1 随手截图",
+        "subtitle": "框选 · 窗口识别 · 放大镜取色",
+        "chips": [
+          "拖拽选区",
+          "窗口识别",
+          "放大镜取色",
+          "方向键微调"
+        ]
+      },
+      "segments": [
+        {
+          "text": "按 F1 进入截图，拖拽框选任意区域，鼠标悬停还能直接选中整个窗口。",
+          "tts": "按 F 一 进入截图，拖拽框选任意区域，鼠标悬停还能直接选中整个窗口。"
+        },
+        {
+          "text": "放大镜取色、方向键微调、双击直接完成，手速快得飞起。",
+          "tts": "放大镜取色、方向键微调、双击直接完成，手速快得飞起。"
+        }
+      ]
+    },
+    {
+      "id": "annotate",
+      "component": "screenshotDemo",
+      "data": {
+        "variant": "annotate",
+        "title": "标注 & 打码",
+        "subtitle": "文字 · 箭头 · 序号 · 马赛克 · 模糊",
+        "chips": [
+          "文字 T",
+          "箭头 A",
+          "序号 N",
+          "马赛克 M",
+          "模糊 B",
+          "撤销重做"
+        ]
+      },
+      "segments": [
+        {
+          "text": "文字、箭头、矩形、序号、画笔、荧光笔，想怎么标就怎么标。",
+          "tts": "文字、箭头、矩形、序号、画笔、荧光笔，想怎么标就怎么标。"
+        },
+        {
+          "text": "马赛克和模糊一键打码，撤销重做随时反悔，再也不怕发错图。",
+          "tts": "马赛克和模糊一键打码，撤销重做随时反悔，再也不怕发错图。"
+        }
+      ]
+    },
+    {
+      "id": "pin",
+      "component": "pinDemo",
+      "data": {
+        "variant": "pin",
+        "title": "贴图对照",
+        "subtitle": "Ctrl+P 置顶 · 缩放 · 透明度 · 鼠标穿透",
+        "chips": [
+          "拖动移动",
+          "滚轮缩放",
+          "Ctrl+滚轮 透明度",
+          "X 鼠标穿透",
+          "1-4 旋转"
+        ]
+      },
+      "segments": [
+        {
+          "text": "按 Control 加 P，把截图贴到屏幕最顶层，对照文档、核对数据超方便。",
+          "tts": "按 Control 加 P，把截图贴到屏幕最顶层，对照文档、核对数据超方便。"
+        },
+        {
+          "text": "滚轮缩放、Control 加滚轮调透明度、X 键鼠标穿透，还能旋转翻转。",
+          "tts": "滚轮缩放、Control 加滚轮调透明度、X 键鼠标穿透，还能旋转翻转。"
+        }
+      ]
+    },
+    {
+      "id": "beauty",
+      "component": "beautyDemo",
+      "data": {
+        "title": "保存与美化",
+        "subtitle": "PNG / JPG / WebP · 圆角投影水印 · F2 历史",
+        "chips": [
+          "保存+复制",
+          "PNG/JPG/WebP",
+          "圆角投影",
+          "水印",
+          "F2 历史"
+        ]
+      },
+      "segments": [
+        {
+          "text": "保存到目录、复制到剪贴板、PNG、JPG、WebP 随你选，还能加圆角投影水印。",
+          "tts": "保存到目录、复制到剪贴板、P N G、J P G、Web P 随你选，还能加圆角投影水印。"
+        },
+        {
+          "text": "截图历史按 F2 随时翻，绿色免安装，数据全在本机。",
+          "tts": "截图历史按 F 二 随时翻，绿色免安装，数据全在本机。"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "component": "cta",
+      "segments": [
+        {
+          "text": "Cutting 免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+          "tts": "Cutting 免费开源，Git Hub 搜索 Steven H S M，点个 Star 支持一下！"
+        }
+      ]
+    }
+  ]
+}

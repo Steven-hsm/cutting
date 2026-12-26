@@ -1,0 +1,146 @@
+{
+  "slug": "collect",
+  "title": "表情包收藏",
+  "episode": "03",
+  "voice": "Microsoft Huihui Desktop",
+  "rate": 1,
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "hook",
+      "data": {
+        "kicker": "表情包自由",
+        "title": "三种方式",
+        "highlight": "随手收藏好图",
+        "subtitle": "右键文件 · 复制图片 · 截图入库",
+        "chips": [
+          "右键文件",
+          "复制提示",
+          "Alt+F3 截图"
+        ],
+        "pains": [
+          {
+            "emoji": "💾",
+            "text": "另存为太麻烦"
+          },
+          {
+            "emoji": "📁",
+            "text": "文件夹翻半天"
+          },
+          {
+            "emoji": "🗑️",
+            "text": "重复图占空间"
+          }
+        ]
+      },
+      "segments": [
+        {
+          "text": "看到好图还在另存为、打开文件夹、翻半天？存个表情包怎么这么累！",
+          "tts": "看到好图还在另存为、打开文件夹、翻半天？存个表情包怎么这么累！"
+        },
+        {
+          "text": "试试 Cutting 的三种随手收藏，看到好图一秒入库！",
+          "tts": "试试 Cutting 的三种随手收藏，看到好图一秒入库！"
+        }
+      ]
+    },
+    {
+      "id": "collect",
+      "component": "collectDemo",
+      "data": {
+        "title": "三种方式随手收藏",
+        "subtitle": "右键文件 · 复制提示 · Alt+F3 截图",
+        "chips": [
+          "右键图片文件",
+          "复制图片点提示",
+          "Alt+F3 截图入库"
+        ]
+      },
+      "segments": [
+        {
+          "text": "第一种，右键任意图片文件，选择添加到表情包，PNG、JPG、GIF、WebP、BMP 都支持，还能多选。",
+          "tts": "第一种，右键任意图片文件，选择添加到表情包，P N G、J P G、G I F、Web P、B M P 都支持，还能多选。"
+        },
+        {
+          "text": "第二种，在微信、QQ、网页里右键复制图片，屏幕底部弹出提示，点一下直接收藏；也可以按 Alt+F1。",
+          "tts": "第二种，在微信、Q Q、网页里右键复制图片，屏幕底部弹出提示，点一下直接收藏；也可以按 Alt 加 F 一。"
+        },
+        {
+          "text": "第三种，按 Alt+F3 截图框选，屏幕上任何图片都能收，视频画面、受保护图片也不在话下，松开即入库。",
+          "tts": "第三种，按 Alt 加 F 三 截图框选，屏幕上任何图片都能收，视频画面、受保护图片也不在话下，松开即入库。"
+        }
+      ]
+    },
+    {
+      "id": "dedupe",
+      "component": "statsDemo",
+      "data": {
+        "title": "自动去重不占空间",
+        "subtitle": "默认分组 · 同图去重 · 本地存储",
+        "cards": [
+          {
+            "value": "同图去重",
+            "label": "重复图片不占空间"
+          },
+          {
+            "value": "50 MB",
+            "label": "单张图片上限"
+          },
+          {
+            "value": "6 种格式",
+            "label": "PNG/JPG/GIF/BMP/WebP"
+          },
+          {
+            "value": "本机存储",
+            "label": "备份文件夹即可迁移"
+          }
+        ],
+        "chips": [
+          "自动进默认分组",
+          "坏图自动跳过",
+          "数据全在本机"
+        ]
+      },
+      "segments": [
+        {
+          "text": "收藏自动进默认分组，同图自动去重，不重复占空间；单张最大五十兆，坏图自动跳过。",
+          "tts": "收藏自动进默认分组，同图自动去重，不重复占空间；单张最大五十兆，坏图自动跳过。"
+        },
+        {
+          "text": "所有数据都在本机，备份文件夹就能迁移，换电脑也不丢。",
+          "tts": "所有数据都在本机，备份文件夹就能迁移，换电脑也不丢。"
+        }
+      ]
+    },
+    {
+      "id": "panel",
+      "component": "panelDemo",
+      "data": {
+        "mode": "panel",
+        "title": "收藏完怎么用？",
+        "subtitle": "Alt+F2 唤出面板 · 点击即复制 · 拖拽分组",
+        "chips": [
+          "Alt+F2 面板",
+          "点击复制",
+          "拖拽分组"
+        ]
+      },
+      "segments": [
+        {
+          "text": "收藏完按 Alt+F2 唤出表情面板，点一下自动复制，Ctrl+V 直接粘贴；拖拽还能分组管理。",
+          "tts": "收藏完按 Alt 加 F 二 唤出表情面板，点一下自动复制，Control 加 V 直接粘贴；拖拽还能分组管理。"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "component": "cta",
+      "segments": [
+        {
+          "text": "Cutting 免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+          "tts": "Cutting 免费开源，Git Hub 搜索 Steven H S M，点个 Star 支持一下！"
+        }
+      ]
+    }
+  ]
+}

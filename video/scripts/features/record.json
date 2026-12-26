@@ -1,0 +1,167 @@
+{
+  "slug": "record",
+  "title": "GIF 录屏与长截图",
+  "episode": "02",
+  "voice": "Microsoft Huihui Desktop",
+  "rate": 1,
+  "scenes": [
+    {
+      "id": "hook",
+      "component": "hook",
+      "data": {
+        "kicker": "录屏党的救星",
+        "title": "GIF 录屏",
+        "highlight": "松开鼠标就开始",
+        "subtitle": "Ctrl+F1 专用录屏 · 不再等待",
+        "chips": [
+          "Ctrl+F1 录屏",
+          "松开即录",
+          "15 FPS",
+          "F3 贴图"
+        ],
+        "pains": [
+          {
+            "emoji": "🎬",
+            "text": "录屏软件太笨重"
+          },
+          {
+            "emoji": "⏳",
+            "text": "选完区还要等半天"
+          },
+          {
+            "emoji": "🔁",
+            "text": "GIF 还要转格式"
+          }
+        ]
+      },
+      "segments": [
+        {
+          "text": "录屏还要装三个软件？想录个 GIF 发聊天，结果还要转格式？",
+          "tts": "录屏还要装三个软件？想录个 G I F 发聊天，结果还要转格式？"
+        },
+        {
+          "text": "试试 Cutting，按 Ctrl+F1，框选松开就开录！",
+          "tts": "试试 Cutting，按 Control 加 F 一，框选松开就开录！"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "component": "recordDemo",
+      "data": {
+        "title": "Ctrl+F1 一键录屏",
+        "subtitle": "专用框选 · 松开即录 · REC 边框",
+        "chips": [
+          "专用录屏框选",
+          "松开即录",
+          "REC 实时计时",
+          "Esc 停止"
+        ]
+      },
+      "segments": [
+        {
+          "text": "按 Ctrl+F1 进入专用录屏框选，没有截图工具栏干扰，只显示红色录屏提示。",
+          "tts": "按 Control 加 F 一 进入专用录屏框选，没有截图工具栏干扰，只显示红色录屏提示。"
+        },
+        {
+          "text": "拖动选区松开鼠标，红色 REC 边框和控制条瞬间出现，立即开始录制。",
+          "tts": "拖动选区松开鼠标，红色 REC 边框和控制条瞬间出现，立即开始录制。"
+        }
+      ]
+    },
+    {
+      "id": "gif",
+      "component": "gifPasteDemo",
+      "data": {
+        "title": "GIF 直接发聊天",
+        "subtitle": "文件复制 · 保留动画 · F3 贴图",
+        "chips": [
+          "粘贴到微信/QQ",
+          "保留动画",
+          "8 秒内 F3 贴回原位"
+        ]
+      },
+      "segments": [
+        {
+          "text": "点停止或按 Esc，GIF 自动保存并复制，直接粘贴到微信、QQ，动画还在。",
+          "tts": "点停止或按 Esc，G I F 自动保存并复制，直接粘贴到微信、Q Q，动画还在。"
+        },
+        {
+          "text": "八秒内按 F3，还能把刚录的 GIF 贴回屏幕原位置。",
+          "tts": "八秒内按 F 三，还能把刚录的 G I F 贴回屏幕原位置。"
+        }
+      ]
+    },
+    {
+      "id": "scroll",
+      "component": "scrollDemo",
+      "data": {
+        "title": "滚动长截图",
+        "subtitle": "自动滚动 · 智能拼接 · 固定表头识别",
+        "chips": [
+          "F1 选区",
+          "点滚动",
+          "自动拼接",
+          "自动结束"
+        ]
+      },
+      "segments": [
+        {
+          "text": "长网页、聊天记录、教程文档，按 F1 框选后点滚动，自动向下滚动并拼接长图。",
+          "tts": "长网页、聊天记录、教程文档，按 F 一 框选后点滚动，自动向下滚动并拼接长图。"
+        },
+        {
+          "text": "固定表头、侧栏、滚动条自动识别，滚不动了自动结束保存。",
+          "tts": "固定表头、侧栏、滚动条自动识别，滚不动了自动结束保存。"
+        }
+      ]
+    },
+    {
+      "id": "perf",
+      "component": "statsDemo",
+      "data": {
+        "title": "顺滑又可控",
+        "subtitle": "15 FPS · 动态帧延迟 · 高速 LZW 编码",
+        "cards": [
+          {
+            "value": "15 FPS",
+            "label": "默认录制帧率"
+          },
+          {
+            "value": "动态延迟",
+            "label": "播放时长更准确"
+          },
+          {
+            "value": "高速 LZW",
+            "label": "编码提速约 3 倍"
+          },
+          {
+            "value": "可调参数",
+            "label": "滚动步长 / 间隔"
+          }
+        ],
+        "chips": [
+          "录制更顺滑",
+          "GIF 体积可控",
+          "滚动参数可调"
+        ]
+      },
+      "segments": [
+        {
+          "text": "录制帧率十五帧，按实际帧间隔写入延迟，播放更顺滑；滚动步长和间隔都能调。",
+          "tts": "录制帧率十五帧，按实际帧间隔写入延迟，播放更顺滑；滚动步长和间隔都能调。"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "component": "cta",
+      "segments": [
+        {
+          "text": "绿色免安装，数据全在本机，免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+          "tts": "绿色免安装，数据全在本机，免费开源，Git Hub 搜索 Steven H S M，点个 Star 支持一下！"
+        }
+      ]
+    }
+  ]
+}

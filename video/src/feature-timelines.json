@@ -1,0 +1,1336 @@
+{
+  "collect": {
+    "slug": "collect",
+    "title": "表情包收藏",
+    "episode": "03",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "totalFrames": 2579,
+    "totalSeconds": 85.967,
+    "scenes": [
+      {
+        "id": "hook",
+        "component": "hook",
+        "data": {
+          "kicker": "表情包自由",
+          "title": "三种方式",
+          "highlight": "随手收藏好图",
+          "subtitle": "右键文件 · 复制图片 · 截图入库",
+          "chips": [
+            "右键文件",
+            "复制提示",
+            "Alt+F3 截图"
+          ],
+          "pains": [
+            {
+              "emoji": "💾",
+              "text": "另存为太麻烦"
+            },
+            {
+              "emoji": "📁",
+              "text": "文件夹翻半天"
+            },
+            {
+              "emoji": "🗑️",
+              "text": "重复图占空间"
+            }
+          ],
+          "segmentStarts": [
+            0.45,
+            8.461
+          ]
+        },
+        "startFrame": 0,
+        "durationFrames": 427,
+        "start": 0,
+        "duration": 14.233,
+        "segments": [
+          {
+            "text": "看到好图还在另存为、打开文件夹、翻半天？存个表情包怎么这么累！",
+            "rawText": "看到好图还在另存为、打开文件夹、翻半天？存个表情包怎么这么累！",
+            "file": "audio/feat-collect-hook-1.wav",
+            "start": 0.45,
+            "duration": 7.731
+          },
+          {
+            "text": "试试 Cutting 的三种随手收藏，看到好图一秒入库！",
+            "rawText": "试试 Cutting 的三种随手收藏，看到好图一秒入库！",
+            "file": "audio/feat-collect-hook-2.wav",
+            "start": 8.461,
+            "duration": 5.208
+          }
+        ]
+      },
+      {
+        "id": "collect",
+        "component": "collectDemo",
+        "data": {
+          "title": "三种方式随手收藏",
+          "subtitle": "右键文件 · 复制提示 · Alt+F3 截图",
+          "chips": [
+            "右键图片文件",
+            "复制图片点提示",
+            "Alt+F3 截图入库"
+          ],
+          "segmentStarts": [
+            0.45,
+            12.681,
+            24.27
+          ]
+        },
+        "startFrame": 427,
+        "durationFrames": 1086,
+        "start": 14.233,
+        "duration": 36.2,
+        "segments": [
+          {
+            "text": "第一种，右键任意图片文件，选择添加到表情包，PNG、JPG、GIF、WebP、BMP 都支持，还能多选。",
+            "rawText": "第一种，右键任意图片文件，选择添加到表情包，PNG、JPG、GIF、WebP、BMP 都支持，还能多选。",
+            "file": "audio/feat-collect-collect-1.wav",
+            "start": 0.45,
+            "duration": 11.951
+          },
+          {
+            "text": "第二种，在微信、QQ、网页里右键复制图片，屏幕底部弹出提示，点一下直接收藏；也可以按 Alt+F1。",
+            "rawText": "第二种，在微信、QQ、网页里右键复制图片，屏幕底部弹出提示，点一下直接收藏；也可以按 Alt+F1。",
+            "file": "audio/feat-collect-collect-2.wav",
+            "start": 12.681,
+            "duration": 11.309
+          },
+          {
+            "text": "第三种，按 Alt+F3 截图框选，屏幕上任何图片都能收，视频画面、受保护图片也不在话下，松开即入库。",
+            "rawText": "第三种，按 Alt+F3 截图框选，屏幕上任何图片都能收，视频画面、受保护图片也不在话下，松开即入库。",
+            "file": "audio/feat-collect-collect-3.wav",
+            "start": 24.27,
+            "duration": 11.362
+          }
+        ]
+      },
+      {
+        "id": "dedupe",
+        "component": "statsDemo",
+        "data": {
+          "title": "自动去重不占空间",
+          "subtitle": "默认分组 · 同图去重 · 本地存储",
+          "cards": [
+            {
+              "value": "同图去重",
+              "label": "重复图片不占空间"
+            },
+            {
+              "value": "50 MB",
+              "label": "单张图片上限"
+            },
+            {
+              "value": "6 种格式",
+              "label": "PNG/JPG/GIF/BMP/WebP"
+            },
+            {
+              "value": "本机存储",
+              "label": "备份文件夹即可迁移"
+            }
+          ],
+          "chips": [
+            "自动进默认分组",
+            "坏图自动跳过",
+            "数据全在本机"
+          ],
+          "segmentStarts": [
+            0.45,
+            10.161
+          ]
+        },
+        "startFrame": 1513,
+        "durationFrames": 504,
+        "start": 50.433,
+        "duration": 16.8,
+        "segments": [
+          {
+            "text": "收藏自动进默认分组，同图自动去重，不重复占空间；单张最大五十兆，坏图自动跳过。",
+            "rawText": "收藏自动进默认分组，同图自动去重，不重复占空间；单张最大五十兆，坏图自动跳过。",
+            "file": "audio/feat-collect-dedupe-1.wav",
+            "start": 0.45,
+            "duration": 9.431
+          },
+          {
+            "text": "所有数据都在本机，备份文件夹就能迁移，换电脑也不丢。",
+            "rawText": "所有数据都在本机，备份文件夹就能迁移，换电脑也不丢。",
+            "file": "audio/feat-collect-dedupe-2.wav",
+            "start": 10.161,
+            "duration": 6.079
+          }
+        ]
+      },
+      {
+        "id": "panel",
+        "component": "panelDemo",
+        "data": {
+          "mode": "panel",
+          "title": "收藏完怎么用？",
+          "subtitle": "Alt+F2 唤出面板 · 点击即复制 · 拖拽分组",
+          "chips": [
+            "Alt+F2 面板",
+            "点击复制",
+            "拖拽分组"
+          ],
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 2017,
+        "durationFrames": 331,
+        "start": 67.233,
+        "duration": 11.033,
+        "segments": [
+          {
+            "text": "收藏完按 Alt+F2 唤出表情面板，点一下自动复制，Ctrl+V 直接粘贴；拖拽还能分组管理。",
+            "rawText": "收藏完按 Alt+F2 唤出表情面板，点一下自动复制，Ctrl+V 直接粘贴；拖拽还能分组管理。",
+            "file": "audio/feat-collect-panel-1.wav",
+            "start": 0.45,
+            "duration": 10.005
+          }
+        ]
+      },
+      {
+        "id": "cta",
+        "component": "cta",
+        "data": {
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 2348,
+        "durationFrames": 231,
+        "start": 78.267,
+        "duration": 7.7,
+        "segments": [
+          {
+            "text": "Cutting 免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "rawText": "Cutting 免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "file": "audio/feat-collect-cta-1.wav",
+            "start": 0.45,
+            "duration": 6.668
+          }
+        ]
+      }
+    ]
+  },
+  "ocr": {
+    "slug": "ocr",
+    "title": "OCR 与贴图",
+    "episode": "05",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "totalFrames": 2460,
+    "totalSeconds": 82,
+    "scenes": [
+      {
+        "id": "hook",
+        "component": "hook",
+        "data": {
+          "kicker": "打工人效率外挂",
+          "title": "图片文字",
+          "highlight": "拖选就能复制",
+          "subtitle": "Windows 本地离线 OCR · 不用联网",
+          "chips": [
+            "F1 截图",
+            "工具栏识图",
+            "拖选复制",
+            "离线识别"
+          ],
+          "pains": [
+            {
+              "emoji": "⌨️",
+              "text": "图片文字手打到崩溃"
+            },
+            {
+              "emoji": "🌐",
+              "text": "在线 OCR 怕泄密"
+            },
+            {
+              "emoji": "🪟",
+              "text": "贴图对照来回切"
+            }
+          ],
+          "segmentStarts": [
+            0.45,
+            7.561
+          ]
+        },
+        "startFrame": 0,
+        "durationFrames": 439,
+        "start": 0,
+        "duration": 14.633,
+        "segments": [
+          {
+            "text": "图片上的文字还在手打？截图、复制、粘贴，效率太低！",
+            "rawText": "图片上的文字还在手打？截图、复制、粘贴，效率太低！",
+            "file": "audio/feat-ocr-hook-1.wav",
+            "start": 0.45,
+            "duration": 6.831
+          },
+          {
+            "text": "Cutting 内置 Windows 本地离线 OCR，拖选就能复制，完全不用联网！",
+            "rawText": "Cutting 内置 Windows 本地离线 OCR，拖选就能复制，完全不用联网！",
+            "file": "audio/feat-ocr-hook-2.wav",
+            "start": 7.561,
+            "duration": 6.502
+          }
+        ]
+      },
+      {
+        "id": "ocr",
+        "component": "ocrDemo",
+        "data": {
+          "title": "F1 截图 + 识图",
+          "subtitle": "文字按原位置覆盖 · 拖动选中 · Ctrl+C 复制",
+          "chips": [
+            "工具栏识图",
+            "原位覆盖",
+            "拖选复制",
+            "复制全部"
+          ],
+          "segmentStarts": [
+            0.45,
+            10.74
+          ]
+        },
+        "startFrame": 439,
+        "durationFrames": 552,
+        "start": 14.633,
+        "duration": 18.4,
+        "segments": [
+          {
+            "text": "按 F1 截图框选，点工具栏识图，文字按原位置覆盖在图片上，拖动选中按 Ctrl+C 直接复制。",
+            "rawText": "按 F1 截图框选，点工具栏识图，文字按原位置覆盖在图片上，拖动选中按 Ctrl+C 直接复制。",
+            "file": "audio/feat-ocr-ocr-1.wav",
+            "start": 0.45,
+            "duration": 10.01
+          },
+          {
+            "text": "也可以点复制全部，识别结果清清楚楚；支持多行、中英文混排。",
+            "rawText": "也可以点复制全部，识别结果清清楚楚；支持多行、中英文混排。",
+            "file": "audio/feat-ocr-ocr-2.wav",
+            "start": 10.74,
+            "duration": 7.108
+          }
+        ]
+      },
+      {
+        "id": "ocrPin",
+        "component": "pinDemo",
+        "data": {
+          "variant": "ocr",
+          "title": "贴图也能识图",
+          "subtitle": "贴图窗口按 O · 历史记录识图",
+          "chips": [
+            "贴图按 O 原地选字",
+            "历史记录识图",
+            "离线语言包提示"
+          ],
+          "segmentStarts": [
+            0.45,
+            7.757
+          ]
+        },
+        "startFrame": 991,
+        "durationFrames": 454,
+        "start": 33.033,
+        "duration": 15.133,
+        "segments": [
+          {
+            "text": "贴图窗口按 O 键同样原地选字；历史记录里的识图会在结果窗口展示。",
+            "rawText": "贴图窗口按 O 键同样原地选字；历史记录里的识图会在结果窗口展示。",
+            "file": "audio/feat-ocr-ocrPin-1.wav",
+            "start": 0.45,
+            "duration": 7.027
+          },
+          {
+            "text": "如果提示缺少语言包，到系统可选功能里安装中文简体 OCR 即可。",
+            "rawText": "如果提示缺少语言包，到系统可选功能里安装中文简体 OCR 即可。",
+            "file": "audio/feat-ocr-ocrPin-2.wav",
+            "start": 7.757,
+            "duration": 6.798
+          }
+        ]
+      },
+      {
+        "id": "pinControls",
+        "component": "pinDemo",
+        "data": {
+          "variant": "controls",
+          "title": "贴图窗口超多玩法",
+          "subtitle": "拖动 · 缩放 · 透明度 · 鼠标穿透 · 旋转翻转",
+          "chips": [
+            "拖动移动",
+            "滚轮缩放",
+            "Ctrl+滚轮 透明度",
+            "X 鼠标穿透",
+            "1-4 旋转",
+            "5/6 翻转"
+          ],
+          "segmentStarts": [
+            0.45,
+            8.507,
+            16.92
+          ]
+        },
+        "startFrame": 1445,
+        "durationFrames": 704,
+        "start": 48.167,
+        "duration": 23.467,
+        "segments": [
+          {
+            "text": "贴图窗口支持拖动、滚轮缩放、Ctrl+滚轮调透明度、X 键鼠标穿透。",
+            "rawText": "贴图窗口支持拖动、滚轮缩放、Ctrl+滚轮调透明度、X 键鼠标穿透。",
+            "file": "audio/feat-ocr-pinControls-1.wav",
+            "start": 0.45,
+            "duration": 7.777
+          },
+          {
+            "text": "按数字键一到四旋转，五、六翻转，双击关闭，Shift 加双击切换缩略图。",
+            "rawText": "按数字键一到四旋转，五、六翻转，双击关闭，Shift 加双击切换缩略图。",
+            "file": "audio/feat-ocr-pinControls-2.wav",
+            "start": 8.507,
+            "duration": 8.132
+          },
+          {
+            "text": "鼠标悬停还有快捷键提示条和复制、关闭、识图按钮。",
+            "rawText": "鼠标悬停还有快捷键提示条和复制、关闭、识图按钮。",
+            "file": "audio/feat-ocr-pinControls-3.wav",
+            "start": 16.92,
+            "duration": 5.981
+          }
+        ]
+      },
+      {
+        "id": "cta",
+        "component": "cta",
+        "data": {
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 2149,
+        "durationFrames": 311,
+        "start": 71.633,
+        "duration": 10.367,
+        "segments": [
+          {
+            "text": "绿色免安装，数据全在本机；免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "rawText": "绿色免安装，数据全在本机；免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "file": "audio/feat-ocr-cta-1.wav",
+            "start": 0.45,
+            "duration": 9.336
+          }
+        ]
+      }
+    ]
+  },
+  "panel": {
+    "slug": "panel",
+    "title": "表情面板与分组",
+    "episode": "04",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "totalFrames": 2445,
+    "totalSeconds": 81.5,
+    "scenes": [
+      {
+        "id": "hook",
+        "component": "hook",
+        "data": {
+          "kicker": "表情包管理神器",
+          "title": "几百张表情",
+          "highlight": "点一下就能粘贴",
+          "subtitle": "Alt+F2 唤出 · 点击即复制 · 拖拽分组",
+          "chips": [
+            "Alt+F2 面板",
+            "点击即复制",
+            "Ctrl+V 粘贴"
+          ],
+          "pains": [
+            {
+              "emoji": "🔍",
+              "text": "表情包找不到"
+            },
+            {
+              "emoji": "📂",
+              "text": "文件夹翻半天"
+            },
+            {
+              "emoji": "📋",
+              "text": "复制粘贴来回切"
+            }
+          ],
+          "segmentStarts": [
+            0.45,
+            7.589
+          ]
+        },
+        "startFrame": 0,
+        "durationFrames": 458,
+        "start": 0,
+        "duration": 15.267,
+        "segments": [
+          {
+            "text": "表情包存了几百张，用的时候找不到？翻文件夹翻到怀疑人生！",
+            "rawText": "表情包存了几百张，用的时候找不到？翻文件夹翻到怀疑人生！",
+            "file": "audio/feat-panel-hook-1.wav",
+            "start": 0.45,
+            "duration": 6.859
+          },
+          {
+            "text": "试试 Cutting，按 Alt+F2，一键唤出表情面板，点一下就能粘贴！",
+            "rawText": "试试 Cutting，按 Alt+F2，一键唤出表情面板，点一下就能粘贴！",
+            "file": "audio/feat-panel-hook-2.wav",
+            "start": 7.589,
+            "duration": 7.122
+          }
+        ]
+      },
+      {
+        "id": "panel",
+        "component": "panelDemo",
+        "data": {
+          "mode": "panel",
+          "title": "Alt+F2 唤出面板",
+          "subtitle": "顶部切换分组 · 点击自动复制 · 自动隐藏",
+          "chips": [
+            "顶部切换分组",
+            "点击自动复制",
+            "自动隐藏",
+            "恢复原应用焦点"
+          ],
+          "segmentStarts": [
+            0.45,
+            9.446
+          ]
+        },
+        "startFrame": 458,
+        "durationFrames": 584,
+        "start": 15.267,
+        "duration": 19.467,
+        "segments": [
+          {
+            "text": "顶部标签切换分组，单击表情自动复制，面板立刻隐藏，焦点回到原来的聊天窗口。",
+            "rawText": "顶部标签切换分组，单击表情自动复制，面板立刻隐藏，焦点回到原来的聊天窗口。",
+            "file": "audio/feat-panel-panel-1.wav",
+            "start": 0.45,
+            "duration": 8.716
+          },
+          {
+            "text": "按 Ctrl+V，直接粘贴到微信、QQ、浏览器、Word、PS，完全不用切来切去。",
+            "rawText": "按 Ctrl+V，直接粘贴到微信、QQ、浏览器、Word、PS，完全不用切来切去。",
+            "file": "audio/feat-panel-panel-2.wav",
+            "start": 9.446,
+            "duration": 9.453
+          }
+        ]
+      },
+      {
+        "id": "paste",
+        "component": "panelDemo",
+        "data": {
+          "mode": "paste",
+          "title": "粘贴即用",
+          "subtitle": "PNG 透明背景 · GIF 保留动画",
+          "chips": [
+            "PNG 透明背景",
+            "WebP/BMP 自动转 PNG",
+            "GIF 文件复制",
+            "Ctrl+V 粘贴"
+          ],
+          "segmentStarts": [
+            0.45,
+            11.499
+          ]
+        },
+        "startFrame": 1042,
+        "durationFrames": 521,
+        "start": 34.733,
+        "duration": 17.367,
+        "segments": [
+          {
+            "text": "PNG 保留透明背景，WebP、BMP 自动转成 PNG；GIF 以文件形式复制，聊天里粘贴还能保留动画。",
+            "rawText": "PNG 保留透明背景，WebP、BMP 自动转成 PNG；GIF 以文件形式复制，聊天里粘贴还能保留动画。",
+            "file": "audio/feat-panel-paste-1.wav",
+            "start": 0.45,
+            "duration": 10.769
+          },
+          {
+            "text": "点击表情后自动恢复原应用焦点，粘贴一气呵成。",
+            "rawText": "点击表情后自动恢复原应用焦点，粘贴一气呵成。",
+            "file": "audio/feat-panel-paste-2.wav",
+            "start": 11.499,
+            "duration": 5.311
+          }
+        ]
+      },
+      {
+        "id": "organize",
+        "component": "organizeDemo",
+        "data": {
+          "title": "分组整理",
+          "subtitle": "新建/重命名/删除 · 拖拽移动 · 右键管理",
+          "chips": [
+            "拖拽到分组标签",
+            "右键移动/删除",
+            "默认分组受保护",
+            "删分组自动回默认"
+          ],
+          "segmentStarts": [
+            0.45,
+            11.584
+          ]
+        },
+        "startFrame": 1563,
+        "durationFrames": 558,
+        "start": 52.1,
+        "duration": 18.6,
+        "segments": [
+          {
+            "text": "点击加号新建分组，右键标签重命名或删除；表情拖到分组标签就能移动，右键还能打开文件夹或删除。",
+            "rawText": "点击加号新建分组，右键标签重命名或删除；表情拖到分组标签就能移动，右键还能打开文件夹或删除。",
+            "file": "audio/feat-panel-organize-1.wav",
+            "start": 0.45,
+            "duration": 10.854
+          },
+          {
+            "text": "默认分组受保护，删分组表情自动移回默认分组，不怕误删。",
+            "rawText": "默认分组受保护，删分组表情自动移回默认分组，不怕误删。",
+            "file": "audio/feat-panel-organize-2.wav",
+            "start": 11.584,
+            "duration": 6.443
+          }
+        ]
+      },
+      {
+        "id": "cta",
+        "component": "cta",
+        "data": {
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 2121,
+        "durationFrames": 324,
+        "start": 70.7,
+        "duration": 10.8,
+        "segments": [
+          {
+            "text": "Cutting 免费开源，绿色免安装，数据全在本机；GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "rawText": "Cutting 免费开源，绿色免安装，数据全在本机；GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "file": "audio/feat-panel-cta-1.wav",
+            "start": 0.45,
+            "duration": 9.782
+          }
+        ]
+      }
+    ]
+  },
+  "record": {
+    "slug": "record",
+    "title": "GIF 录屏与长截图",
+    "episode": "02",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "totalFrames": 2494,
+    "totalSeconds": 83.133,
+    "scenes": [
+      {
+        "id": "hook",
+        "component": "hook",
+        "data": {
+          "kicker": "录屏党的救星",
+          "title": "GIF 录屏",
+          "highlight": "松开鼠标就开始",
+          "subtitle": "Ctrl+F1 专用录屏 · 不再等待",
+          "chips": [
+            "Ctrl+F1 录屏",
+            "松开即录",
+            "15 FPS",
+            "F3 贴图"
+          ],
+          "pains": [
+            {
+              "emoji": "🎬",
+              "text": "录屏软件太笨重"
+            },
+            {
+              "emoji": "⏳",
+              "text": "选完区还要等半天"
+            },
+            {
+              "emoji": "🔁",
+              "text": "GIF 还要转格式"
+            }
+          ],
+          "segmentStarts": [
+            0.45,
+            7.809
+          ]
+        },
+        "startFrame": 0,
+        "durationFrames": 412,
+        "start": 0,
+        "duration": 13.733,
+        "segments": [
+          {
+            "text": "录屏还要装三个软件？想录个 GIF 发聊天，结果还要转格式？",
+            "rawText": "录屏还要装三个软件？想录个 GIF 发聊天，结果还要转格式？",
+            "file": "audio/feat-record-hook-1.wav",
+            "start": 0.45,
+            "duration": 7.079
+          },
+          {
+            "text": "试试 Cutting，按 Ctrl+F1，框选松开就开录！",
+            "rawText": "试试 Cutting，按 Ctrl+F1，框选松开就开录！",
+            "file": "audio/feat-record-hook-2.wav",
+            "start": 7.809,
+            "duration": 5.356
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "component": "recordDemo",
+        "data": {
+          "title": "Ctrl+F1 一键录屏",
+          "subtitle": "专用框选 · 松开即录 · REC 边框",
+          "chips": [
+            "专用录屏框选",
+            "松开即录",
+            "REC 实时计时",
+            "Esc 停止"
+          ],
+          "segmentStarts": [
+            0.45,
+            9.073
+          ]
+        },
+        "startFrame": 412,
+        "durationFrames": 509,
+        "start": 13.733,
+        "duration": 16.967,
+        "segments": [
+          {
+            "text": "按 Ctrl+F1 进入专用录屏框选，没有截图工具栏干扰，只显示红色录屏提示。",
+            "rawText": "按 Ctrl+F1 进入专用录屏框选，没有截图工具栏干扰，只显示红色录屏提示。",
+            "file": "audio/feat-record-record-1.wav",
+            "start": 0.45,
+            "duration": 8.343
+          },
+          {
+            "text": "拖动选区松开鼠标，红色 REC 边框和控制条瞬间出现，立即开始录制。",
+            "rawText": "拖动选区松开鼠标，红色 REC 边框和控制条瞬间出现，立即开始录制。",
+            "file": "audio/feat-record-record-2.wav",
+            "start": 9.073,
+            "duration": 7.314
+          }
+        ]
+      },
+      {
+        "id": "gif",
+        "component": "gifPasteDemo",
+        "data": {
+          "title": "GIF 直接发聊天",
+          "subtitle": "文件复制 · 保留动画 · F3 贴图",
+          "chips": [
+            "粘贴到微信/QQ",
+            "保留动画",
+            "8 秒内 F3 贴回原位"
+          ],
+          "segmentStarts": [
+            0.45,
+            9.577
+          ]
+        },
+        "startFrame": 921,
+        "durationFrames": 471,
+        "start": 30.7,
+        "duration": 15.7,
+        "segments": [
+          {
+            "text": "点停止或按 Esc，GIF 自动保存并复制，直接粘贴到微信、QQ，动画还在。",
+            "rawText": "点停止或按 Esc，GIF 自动保存并复制，直接粘贴到微信、QQ，动画还在。",
+            "file": "audio/feat-record-gif-1.wav",
+            "start": 0.45,
+            "duration": 8.847
+          },
+          {
+            "text": "八秒内按 F3，还能把刚录的 GIF 贴回屏幕原位置。",
+            "rawText": "八秒内按 F3，还能把刚录的 GIF 贴回屏幕原位置。",
+            "file": "audio/feat-record-gif-2.wav",
+            "start": 9.577,
+            "duration": 5.544
+          }
+        ]
+      },
+      {
+        "id": "scroll",
+        "component": "scrollDemo",
+        "data": {
+          "title": "滚动长截图",
+          "subtitle": "自动滚动 · 智能拼接 · 固定表头识别",
+          "chips": [
+            "F1 选区",
+            "点滚动",
+            "自动拼接",
+            "自动结束"
+          ],
+          "segmentStarts": [
+            0.45,
+            9.522
+          ]
+        },
+        "startFrame": 1392,
+        "durationFrames": 503,
+        "start": 46.4,
+        "duration": 16.767,
+        "segments": [
+          {
+            "text": "长网页、聊天记录、教程文档，按 F1 框选后点滚动，自动向下滚动并拼接长图。",
+            "rawText": "长网页、聊天记录、教程文档，按 F1 框选后点滚动，自动向下滚动并拼接长图。",
+            "file": "audio/feat-record-scroll-1.wav",
+            "start": 0.45,
+            "duration": 8.792
+          },
+          {
+            "text": "固定表头、侧栏、滚动条自动识别，滚不动了自动结束保存。",
+            "rawText": "固定表头、侧栏、滚动条自动识别，滚不动了自动结束保存。",
+            "file": "audio/feat-record-scroll-2.wav",
+            "start": 9.522,
+            "duration": 6.695
+          }
+        ]
+      },
+      {
+        "id": "perf",
+        "component": "statsDemo",
+        "data": {
+          "title": "顺滑又可控",
+          "subtitle": "15 FPS · 动态帧延迟 · 高速 LZW 编码",
+          "cards": [
+            {
+              "value": "15 FPS",
+              "label": "默认录制帧率"
+            },
+            {
+              "value": "动态延迟",
+              "label": "播放时长更准确"
+            },
+            {
+              "value": "高速 LZW",
+              "label": "编码提速约 3 倍"
+            },
+            {
+              "value": "可调参数",
+              "label": "滚动步长 / 间隔"
+            }
+          ],
+          "chips": [
+            "录制更顺滑",
+            "GIF 体积可控",
+            "滚动参数可调"
+          ],
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 1895,
+        "durationFrames": 288,
+        "start": 63.167,
+        "duration": 9.6,
+        "segments": [
+          {
+            "text": "录制帧率十五帧，按实际帧间隔写入延迟，播放更顺滑；滚动步长和间隔都能调。",
+            "rawText": "录制帧率十五帧，按实际帧间隔写入延迟，播放更顺滑；滚动步长和间隔都能调。",
+            "file": "audio/feat-record-perf-1.wav",
+            "start": 0.45,
+            "duration": 8.591
+          }
+        ]
+      },
+      {
+        "id": "cta",
+        "component": "cta",
+        "data": {
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 2183,
+        "durationFrames": 311,
+        "start": 72.767,
+        "duration": 10.367,
+        "segments": [
+          {
+            "text": "绿色免安装，数据全在本机，免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "rawText": "绿色免安装，数据全在本机，免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "file": "audio/feat-record-cta-1.wav",
+            "start": 0.45,
+            "duration": 9.336
+          }
+        ]
+      }
+    ]
+  },
+  "screenshot": {
+    "slug": "screenshot",
+    "title": "截图与标注",
+    "episode": "01",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "totalFrames": 2458,
+    "totalSeconds": 81.933,
+    "scenes": [
+      {
+        "id": "hook",
+        "component": "hook",
+        "data": {
+          "kicker": "截图党的效率外挂",
+          "title": "截图 + 标注",
+          "highlight": "一个快捷键搞定",
+          "subtitle": "F1 随手截 · 标注打码 · 贴屏对照",
+          "chips": [
+            "F1 截图",
+            "Ctrl+P 贴屏",
+            "F2 历史"
+          ],
+          "pains": [
+            {
+              "emoji": "📱",
+              "text": "微信截图没标注"
+            },
+            {
+              "emoji": "🖼️",
+              "text": "打码还要开 PS"
+            },
+            {
+              "emoji": "💻",
+              "text": "对照文档来回切"
+            }
+          ],
+          "segmentStarts": [
+            0.45,
+            5.442
+          ]
+        },
+        "startFrame": 0,
+        "durationFrames": 318,
+        "start": 0,
+        "duration": 10.6,
+        "segments": [
+          {
+            "text": "还在用微信截图？标注要另外开软件？",
+            "rawText": "还在用微信截图？标注要另外开软件？",
+            "file": "audio/feat-screenshot-hook-1.wav",
+            "start": 0.45,
+            "duration": 4.712
+          },
+          {
+            "text": "试试 Cutting，按 F1，截图标注一步到位！",
+            "rawText": "试试 Cutting，按 F1，截图标注一步到位！",
+            "file": "audio/feat-screenshot-hook-2.wav",
+            "start": 5.442,
+            "duration": 4.58
+          }
+        ]
+      },
+      {
+        "id": "select",
+        "component": "screenshotDemo",
+        "data": {
+          "variant": "select",
+          "title": "F1 随手截图",
+          "subtitle": "框选 · 窗口识别 · 放大镜取色",
+          "chips": [
+            "拖拽选区",
+            "窗口识别",
+            "放大镜取色",
+            "方向键微调"
+          ],
+          "segmentStarts": [
+            0.45,
+            8.431
+          ]
+        },
+        "startFrame": 318,
+        "durationFrames": 471,
+        "start": 10.6,
+        "duration": 15.7,
+        "segments": [
+          {
+            "text": "按 F1 进入截图，拖拽框选任意区域，鼠标悬停还能直接选中整个窗口。",
+            "rawText": "按 F1 进入截图，拖拽框选任意区域，鼠标悬停还能直接选中整个窗口。",
+            "file": "audio/feat-screenshot-select-1.wav",
+            "start": 0.45,
+            "duration": 7.701
+          },
+          {
+            "text": "放大镜取色、方向键微调、双击直接完成，手速快得飞起。",
+            "rawText": "放大镜取色、方向键微调、双击直接完成，手速快得飞起。",
+            "file": "audio/feat-screenshot-select-2.wav",
+            "start": 8.431,
+            "duration": 6.686
+          }
+        ]
+      },
+      {
+        "id": "annotate",
+        "component": "screenshotDemo",
+        "data": {
+          "variant": "annotate",
+          "title": "标注 & 打码",
+          "subtitle": "文字 · 箭头 · 序号 · 马赛克 · 模糊",
+          "chips": [
+            "文字 T",
+            "箭头 A",
+            "序号 N",
+            "马赛克 M",
+            "模糊 B",
+            "撤销重做"
+          ],
+          "segmentStarts": [
+            0.45,
+            8.253
+          ]
+        },
+        "startFrame": 789,
+        "durationFrames": 468,
+        "start": 26.3,
+        "duration": 15.6,
+        "segments": [
+          {
+            "text": "文字、箭头、矩形、序号、画笔、荧光笔，想怎么标就怎么标。",
+            "rawText": "文字、箭头、矩形、序号、画笔、荧光笔，想怎么标就怎么标。",
+            "file": "audio/feat-screenshot-annotate-1.wav",
+            "start": 0.45,
+            "duration": 7.523
+          },
+          {
+            "text": "马赛克和模糊一键打码，撤销重做随时反悔，再也不怕发错图。",
+            "rawText": "马赛克和模糊一键打码，撤销重做随时反悔，再也不怕发错图。",
+            "file": "audio/feat-screenshot-annotate-2.wav",
+            "start": 8.253,
+            "duration": 6.784
+          }
+        ]
+      },
+      {
+        "id": "pin",
+        "component": "pinDemo",
+        "data": {
+          "variant": "pin",
+          "title": "贴图对照",
+          "subtitle": "Ctrl+P 置顶 · 缩放 · 透明度 · 鼠标穿透",
+          "chips": [
+            "拖动移动",
+            "滚轮缩放",
+            "Ctrl+滚轮 透明度",
+            "X 鼠标穿透",
+            "1-4 旋转"
+          ],
+          "segmentStarts": [
+            0.45,
+            8.094
+          ]
+        },
+        "startFrame": 1257,
+        "durationFrames": 484,
+        "start": 41.9,
+        "duration": 16.133,
+        "segments": [
+          {
+            "text": "按 Ctrl 加 P，把截图贴到屏幕最顶层，对照文档、核对数据超方便。",
+            "rawText": "按 Control 加 P，把截图贴到屏幕最顶层，对照文档、核对数据超方便。",
+            "file": "audio/feat-screenshot-pin-1.wav",
+            "start": 0.45,
+            "duration": 7.364
+          },
+          {
+            "text": "滚轮缩放、Ctrl 加滚轮调透明度、X 键鼠标穿透，还能旋转翻转。",
+            "rawText": "滚轮缩放、Control 加滚轮调透明度、X 键鼠标穿透，还能旋转翻转。",
+            "file": "audio/feat-screenshot-pin-2.wav",
+            "start": 8.094,
+            "duration": 7.473
+          }
+        ]
+      },
+      {
+        "id": "beauty",
+        "component": "beautyDemo",
+        "data": {
+          "title": "保存与美化",
+          "subtitle": "PNG / JPG / WebP · 圆角投影水印 · F2 历史",
+          "chips": [
+            "保存+复制",
+            "PNG/JPG/WebP",
+            "圆角投影",
+            "水印",
+            "F2 历史"
+          ],
+          "segmentStarts": [
+            0.45,
+            9.666
+          ]
+        },
+        "startFrame": 1741,
+        "durationFrames": 486,
+        "start": 58.033,
+        "duration": 16.2,
+        "segments": [
+          {
+            "text": "保存到目录、复制到剪贴板、PNG、JPG、WebP 随你选，还能加圆角投影水印。",
+            "rawText": "保存到目录、复制到剪贴板、PNG、JPG、WebP 随你选，还能加圆角投影水印。",
+            "file": "audio/feat-screenshot-beauty-1.wav",
+            "start": 0.45,
+            "duration": 8.936
+          },
+          {
+            "text": "截图历史按 F2 随时翻，绿色免安装，数据全在本机。",
+            "rawText": "截图历史按 F2 随时翻，绿色免安装，数据全在本机。",
+            "file": "audio/feat-screenshot-beauty-2.wav",
+            "start": 9.666,
+            "duration": 5.967
+          }
+        ]
+      },
+      {
+        "id": "cta",
+        "component": "cta",
+        "data": {
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 2227,
+        "durationFrames": 231,
+        "start": 74.233,
+        "duration": 7.7,
+        "segments": [
+          {
+            "text": "Cutting 免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "rawText": "Cutting 免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "file": "audio/feat-screenshot-cta-1.wav",
+            "start": 0.45,
+            "duration": 6.668
+          }
+        ]
+      }
+    ]
+  },
+  "settings": {
+    "slug": "settings",
+    "title": "截图历史与效率设置",
+    "episode": "06",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "totalFrames": 2640,
+    "totalSeconds": 88,
+    "scenes": [
+      {
+        "id": "hook",
+        "component": "hook",
+        "data": {
+          "kicker": "效率工具也要懂设置",
+          "title": "历史记录 + 设置",
+          "highlight": "全都安排明白",
+          "subtitle": "F2 历史 · 快捷键可视化 · 目录自动迁移",
+          "chips": [
+            "F2 历史",
+            "快捷键即改",
+            "目录自动迁移",
+            "绿色便携"
+          ],
+          "pains": [
+            {
+              "emoji": "🔍",
+              "text": "截完图找不到"
+            },
+            {
+              "emoji": "⌨️",
+              "text": "快捷键冲突"
+            },
+            {
+              "emoji": "📁",
+              "text": "换目录要重装"
+            }
+          ],
+          "segmentStarts": [
+            0.45,
+            7.578
+          ]
+        },
+        "startFrame": 0,
+        "durationFrames": 486,
+        "start": 0,
+        "duration": 16.2,
+        "segments": [
+          {
+            "text": "截完图就找不到？历史记录翻半天？快捷键还老是冲突？",
+            "rawText": "截完图就找不到？历史记录翻半天？快捷键还老是冲突？",
+            "file": "audio/feat-settings-hook-1.wav",
+            "start": 0.45,
+            "duration": 6.848
+          },
+          {
+            "text": "试试 Cutting，F2 历史、可视化快捷键、目录自动迁移，全都给你安排明白！",
+            "rawText": "试试 Cutting，F2 历史、可视化快捷键、目录自动迁移，全都给你安排明白！",
+            "file": "audio/feat-settings-hook-2.wav",
+            "start": 7.578,
+            "duration": 8.065
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "component": "historyDemo",
+        "data": {
+          "title": "F2 截图历史",
+          "subtitle": "搜索 · 收藏 · 复制 · 贴图 · 识图",
+          "chips": [
+            "Ctrl+F 搜索",
+            "收藏筛选",
+            "复制/贴图/识图",
+            "删除不删原图"
+          ],
+          "segmentStarts": [
+            0.45,
+            11.9
+          ]
+        },
+        "startFrame": 486,
+        "durationFrames": 640,
+        "start": 16.2,
+        "duration": 21.333,
+        "segments": [
+          {
+            "text": "按 F2 打开历史窗口，网格滚动、关键词搜索、收藏筛选，复制、贴图、识图、打开位置一键搞定。",
+            "rawText": "按 F2 打开历史窗口，网格滚动、关键词搜索、收藏筛选，复制、贴图、识图、打开位置一键搞定。",
+            "file": "audio/feat-settings-history-1.wav",
+            "start": 0.45,
+            "duration": 11.17
+          },
+          {
+            "text": "GIF 可以复制为文件，历史默认保留两百条，上限最高两千，删除历史不删原图。",
+            "rawText": "GIF 可以复制为文件，历史默认保留两百条，上限最高两千，删除历史不删原图。",
+            "file": "audio/feat-settings-history-2.wav",
+            "start": 11.9,
+            "duration": 8.878
+          }
+        ]
+      },
+      {
+        "id": "shortcut",
+        "component": "shortcutDemo",
+        "data": {
+          "title": "快捷键可视化修改",
+          "subtitle": "点框按键 · 立即生效 · 冲突自动回退",
+          "chips": [
+            "点击输入框",
+            "按下新组合键",
+            "立即生效",
+            "冲突自动回退"
+          ],
+          "segmentStarts": [
+            0.45,
+            11.67
+          ]
+        },
+        "startFrame": 1126,
+        "durationFrames": 575,
+        "start": 37.533,
+        "duration": 19.167,
+        "segments": [
+          {
+            "text": "设置里点击快捷键输入框，直接按下新组合键，立即生效；录制时临时挂起全局快捷键，冲突自动回退。",
+            "rawText": "设置里点击快捷键输入框，直接按下新组合键，立即生效；录制时临时挂起全局快捷键，冲突自动回退。",
+            "file": "audio/feat-settings-shortcut-1.wav",
+            "start": 0.45,
+            "duration": 10.94
+          },
+          {
+            "text": "被其他软件占用也会提示失败，启动时单个冲突不影响其它快捷键。",
+            "rawText": "被其他软件占用也会提示失败，启动时单个冲突不影响其它快捷键。",
+            "file": "audio/feat-settings-shortcut-2.wav",
+            "start": 11.67,
+            "duration": 6.946
+          }
+        ]
+      },
+      {
+        "id": "dir",
+        "component": "dirDemo",
+        "data": {
+          "title": "目录设置自动迁移",
+          "subtitle": "截图保存目录 + 表情包目录放在一起",
+          "chips": [
+            "修改截图目录",
+            "表情包自动跟随",
+            "数据自动迁移",
+            "旧数据自动删除"
+          ],
+          "segmentStarts": [
+            0.45,
+            13.017
+          ]
+        },
+        "startFrame": 1701,
+        "durationFrames": 579,
+        "start": 56.7,
+        "duration": 19.3,
+        "segments": [
+          {
+            "text": "目录设置把截图保存目录和表情包目录放在一起；修改截图目录并保存，表情包自动迁移到新目录的 stickers，旧数据自动删除。",
+            "rawText": "目录设置把截图保存目录和表情包目录放在一起；修改截图目录并保存，表情包自动迁移到新目录的 stickers，旧数据自动删除。",
+            "file": "audio/feat-settings-dir-1.wav",
+            "start": 0.45,
+            "duration": 12.287
+          },
+          {
+            "text": "升级旧版本时也会自动迁移，备份文件夹就能换电脑。",
+            "rawText": "升级旧版本时也会自动迁移，备份文件夹就能换电脑。",
+            "file": "audio/feat-settings-dir-2.wav",
+            "start": 13.017,
+            "duration": 5.724
+          }
+        ]
+      },
+      {
+        "id": "cta",
+        "component": "cta",
+        "data": {
+          "chips": [
+            "资源管理器右键菜单",
+            "底部提示开关",
+            "开机自启"
+          ],
+          "segmentStarts": [
+            0.45
+          ]
+        },
+        "startFrame": 2280,
+        "durationFrames": 360,
+        "start": 76,
+        "duration": 12,
+        "segments": [
+          {
+            "text": "绿色免安装，免管理员权限，数据全在本机；免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "rawText": "绿色免安装，免管理员权限，数据全在本机；免费开源，GitHub 搜索 Steven-hsm，点个 Star 支持一下！",
+            "file": "audio/feat-settings-cta-1.wav",
+            "start": 0.45,
+            "duration": 10.982
+          }
+        ]
+      }
+    ]
+  }
+}

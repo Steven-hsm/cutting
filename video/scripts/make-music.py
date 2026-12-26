@@ -11,6 +11,7 @@ SR = 44100
 BPM = 120.0
 BEAT = 60.0 / BPM
 DURATION = float(sys.argv[1]) if len(sys.argv) > 1 else 55.0
+OUTPUT_NAME = sys.argv[2] if len(sys.argv) > 2 else 'bgm.wav'
 N = int(SR * DURATION)
 rng = np.random.default_rng(7)
 
@@ -199,12 +200,12 @@ right = mix - np.roll(arp, 220) * 0.12
 stereo = np.stack([left, right], axis=1)
 stereo = np.clip(stereo, -0.98, 0.98)
 pcm = (stereo * 32767).astype(np.int16)
-with wave.open(os.path.join(OUT, 'bgm.wav'), 'wb') as f:
+with wave.open(os.path.join(OUT, OUTPUT_NAME), 'wb') as f:
     f.setnchannels(2)
     f.setsampwidth(2)
     f.setframerate(SR)
     f.writeframes(pcm.tobytes())
-print('bgm.wav', round(DURATION, 2), 's')
+print(OUTPUT_NAME, round(DURATION, 2), 's')
 
 # ---- 音效 ----
 def write_mono(name, samples):
